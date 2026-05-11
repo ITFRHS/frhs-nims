@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>FRHS India — Inventory Management System</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f1f5f9;--bg2:#fff;--border:#e2e8f0;--border2:#cbd5e1;--text:#1e293b;--text2:#64748b;--text3:#94a3b8;--blue:#1d4ed8;--blue-bg:#eff6ff;--blue-light:#93c5fd;--green:#15803d;--green-bg:#f0fdf4;--amber:#b45309;--amber-bg:#fffbeb;--red:#b91c1c;--red-bg:#fef2f2;--teal:#0f766e;--teal-bg:#f0fdfa;--purple:#6d28d9;--purple-bg:#f5f3ff;--orange:#c2410c;--orange-bg:#fff7ed;--r:8px;--rs:6px;--sh:0 1px 3px rgba(0,0,0,.1);--font:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px}
+input,select,textarea,button{font-family:var(--font)}
+input,select,textarea{font-size:13px;padding:8px 10px;border:1px solid var(--border2);border-radius:var(--rs);background:var(--bg2);color:var(--text);outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;border-radius:var(--rs);border:1px solid var(--border2);background:var(--bg2);color:var(--text);transition:all .15s;white-space:nowrap}
+.btn:hover{background:var(--bg)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}.btn-primary:hover{background:#1e40af}
+.btn-success{background:var(--green);color:#fff;border-color:var(--green)}.btn-success:hover{background:#166534}
+.btn-danger{background:var(--red-bg);color:var(--red);border-color:#fca5a5}
+.btn-warning{background:var(--amber-bg);color:var(--amber);border-color:#fcd34d}
+.btn-sm{padding:5px 10px;font-size:12px}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;letter-spacing:.02em}
+.bg{background:var(--green-bg);color:var(--green)}.bb{background:var(--blue-bg);color:var(--blue)}
+.ba{background:var(--amber-bg);color:var(--amber)}.br{background:var(--red-bg);color:var(--red)}
+.bt{background:var(--teal-bg);color:var(--teal)}.bp{background:var(--purple-bg);color:var(--purple)}
+.bo{background:var(--orange-bg);color:var(--orange)}.bx{background:var(--bg);color:var(--text2)}
+/* SCREENS */
+.screen{display:none}.screen.show{display:block}
+/* SETUP */
+#setup-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a,#1e3a5f)}
+.setup-card{background:#fff;border-radius:16px;padding:32px;width:520px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.setup-card h1{font-size:18px;font-weight:700;margin-bottom:4px}
+.setup-card p{font-size:13px;color:var(--text2);margin-bottom:20px}
+.setup-steps{counter-reset:step;margin-bottom:20px}
+.setup-step{display:flex;gap:12px;margin-bottom:14px;font-size:13px}
+.setup-step::before{counter-increment:step;content:counter(step);width:24px;height:24px;background:var(--blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+.setup-step a{color:var(--blue);font-weight:600}
+.setup-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1d4ed8,#0f766e)}
+.lc{background:#fff;border-radius:16px;padding:36px 32px;width:400px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.ll{text-align:center;margin-bottom:22px}
+.oi{width:56px;height:56px;background:var(--blue-bg);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.ll h1{font-size:20px;font-weight:700}.ll p{font-size:12px;color:var(--text2);margin-top:3px}
+.ll .tl{font-size:11px;color:var(--text3);margin-top:2px}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.fg label{font-size:12px;font-weight:600;color:var(--text2)}.fg input,.fg select,.fg textarea{width:100%}
+.db{background:var(--bg);border-radius:var(--rs);padding:12px;margin-top:14px;font-size:11px;color:var(--text2);line-height:2}.db b{color:var(--text)}
+.eb{background:var(--red-bg);color:var(--red);border:1px solid #fca5a5;border-radius:var(--rs);padding:10px 12px;font-size:13px;margin-bottom:12px;display:none}
+/* APP */
+#app-screen{height:100vh;overflow:hidden}
+.layout{display:flex;height:100%}
+.sb{width:245px;background:#0f172a;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid #1e293b}
+.sb-logo h1{font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.sb-logo p{font-size:11px;color:#64748b;margin-top:2px}
+.sb-user{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #1e293b}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.su-info p{font-size:13px;font-weight:600;color:#f1f5f9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:155px}
+.su-info span{font-size:11px;color:#64748b}
+.nl{font-size:10px;font-weight:700;color:#475569;padding:12px 16px 4px;letter-spacing:.08em;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:13px;color:#94a3b8;cursor:pointer;transition:all .15s;border-left:3px solid transparent;position:relative}
+.ni:hover{background:#1e293b;color:#f1f5f9}.ni.active{background:#1e3a5f;color:#60a5fa;border-left-color:#3b82f6}
+.ni i{font-size:17px;width:18px}
+.nb{position:absolute;right:12px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px}
+.sb-bot{margin-top:auto;padding:12px;border-top:1px solid #1e293b}
+.ma{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:600;flex:1}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;margin-right:4px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.ct{flex:1;overflow-y:auto;padding:20px}
+.pg{display:none}.pg.active{display:block}
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:20px}
+.mc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
+.mc .lbl{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.mc .val{font-size:26px;font-weight:700}.mc .sub{font-size:11px;color:var(--text3);margin-top:2px}
+/* CAT CARDS */
+.cat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.cat-card{border-radius:var(--r);padding:14px 16px;cursor:pointer;transition:all .15s;box-shadow:var(--sh)}
+.cat-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.cat-card .ci{font-size:24px;margin-bottom:8px}
+.cat-card .cl{font-size:10px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.cat-card .cv{font-size:30px;font-weight:700}
+/* CARD/TABLE */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:20px}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.ch h2{font-size:14px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th{text-align:left;font-size:11px;font-weight:700;color:var(--text2);padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg);text-transform:uppercase;letter-spacing:.04em}
+td{padding:10px 14px;border-bottom:1px solid var(--border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border-bottom:none}tr:hover td{background:#f8fafc}
+.cp{font-family:'Courier New',monospace;font-size:11px;background:var(--bg);border:1px solid var(--border2);padding:2px 7px;border-radius:4px}
+/* MODAL */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.ov.open{display:flex}
+.mo{background:var(--bg2);border-radius:12px;width:600px;box-shadow:0 25px 60px rgba(0,0,0,.3);margin-bottom:40px;flex-shrink:0}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);border-radius:12px 12px 0 0}
+.mh h2{font-size:15px;font-weight:600}.mb{padding:20px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sp2{grid-column:span 2}
+.alert{padding:10px 14px;border-radius:var(--rs);font-size:13px;margin-bottom:14px;display:flex;align-items:flex-start;gap:8px}
+.alert i{margin-top:1px;flex-shrink:0;font-size:15px}
+.a-blue{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-light)}
+.a-green{background:var(--green-bg);color:var(--green);border:1px solid #86efac}
+.a-red{background:var(--red-bg);color:var(--red);border:1px solid #fca5a5}
+.a-amber{background:var(--amber-bg);color:var(--amber);border:1px solid #fcd34d}
+.a-orange{background:var(--orange-bg);color:var(--orange);border:1px solid #fdba74;cursor:pointer}
+.dr{display:flex;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.dr:last-child{border-bottom:none}.dr .dk{color:var(--text2);width:150px;flex-shrink:0;font-size:12px;font-weight:600;padding-top:1px}.dr .dv{font-weight:500;flex:1}
+.bar-r{margin-bottom:10px}.bar-i{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.bar-t{background:var(--bg);border-radius:6px;height:8px;overflow:hidden}.bar-f{height:100%;border-radius:6px}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;transition:all .15s;box-shadow:var(--sh)}.sc:hover{border-color:var(--blue)}
+.pws{font-size:11px;margin-top:4px;font-weight:600}
+.es{text-align:center;padding:40px;color:var(--text3)}.es i{font-size:36px;display:block;margin-bottom:8px}
+/* TRANSFER */
+.xfr-flow{display:flex;align-items:stretch;gap:0;margin-bottom:18px;flex-wrap:wrap}
+.xfr-step{flex:1;min-width:0;padding:10px 12px;background:var(--bg);border:1px solid var(--border);text-align:center;font-size:11px;font-weight:600;color:var(--text3)}
+.xfr-step:first-child{border-radius:var(--rs) 0 0 var(--rs)}.xfr-step:last-child{border-radius:0 var(--rs) var(--rs) 0}
+.xfr-step.done{background:var(--green-bg);color:var(--green);border-color:#86efac}
+.xfr-step.current{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-light)}
+.xfr-step.waiting{background:var(--amber-bg);color:var(--amber);border-color:#fcd34d}
+.xfr-step .si{font-size:16px;display:block;margin-bottom:4px}
+.xfr-card{border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;background:var(--bg2);transition:border-color .15s}
+.xfr-card:hover{border-color:var(--blue-light)}
+.xfr-card.urgent{border-color:var(--amber);border-left:4px solid var(--amber)}
+/* BULK BAR */
+.bulk-bar{display:none;background:var(--blue-bg);border:1px solid var(--blue-light);border-radius:var(--rs);padding:10px 14px;margin-bottom:12px;align-items:center;gap:12px}
+.bulk-bar.show{display:flex}
+/* LOADING */
+.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.85);z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.spinner{width:36px;height:36px;border:4px solid var(--border2);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* REPORT */
+.rpt-section{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:20px;box-shadow:var(--sh)}
+.rpt-section h3{font-size:14px;font-weight:600;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.rpt-table{width:100%;border-collapse:collapse;font-size:13px}
+.rpt-table th{background:#0f172a;color:#fff;padding:9px 12px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.rpt-table td{padding:9px 12px;border-bottom:1px solid var(--border)}
+.rpt-table tr:last-child td{border-bottom:none}.rpt-table tr:hover td{background:var(--bg)}
+.rpt-table tfoot td{background:var(--bg);font-weight:700;border-top:2px solid var(--border2)}
+.stat-box{border-radius:var(--r);padding:16px 20px;text-align:center}
+.stat-box .sv{font-size:32px;font-weight:700;margin-bottom:4px}.stat-box .sl{font-size:12px;font-weight:600;opacity:.8}
+@media print{.sb,.topbar,.no-print{display:none!important}.ct{padding:0!important}body{background:#fff}}
+input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--blue)}
+@media(max-width:768px){.sb{display:none}.g2{grid-template-columns:1fr}.mo{width:95vw}.cat-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loader">
+  <div class="spinner"></div>
+  <p style="color:var(--text2);font-size:14px" id="loader-msg">Connecting to database...</p>
+</div>
+
+<!-- SETUP SCREEN (shown only when admin hasn't configured Firebase yet) -->
+<div class="screen" id="setup-screen">
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:20px">
+<div style="background:#fff;border-radius:16px;padding:32px;width:560px;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+  <div style="text-align:center;margin-bottom:24px">
+    <div style="width:52px;height:52px;background:#eff6ff;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px"><i class="ti ti-tools" style="font-size:26px;color:#1d4ed8"></i></div>
+    <h1 style="font-size:18px;font-weight:700">FRHS India NIMS — Admin Setup Required</h1>
+    <p style="color:#64748b;font-size:13px;margin-top:6px">This is a one-time setup by the admin only.<br>Team members will never see this screen.</p>
+  </div>
+  <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:20px;margin-bottom:20px">
+    <p style="font-size:13px;font-weight:700;margin-bottom:14px;color:#1e293b">📋 Admin: Do these 3 steps once to go live</p>
+    <div style="display:flex;gap:12px;margin-bottom:14px;font-size:13px;align-items:flex-start">
+      <div style="width:26px;height:26px;background:#1d4ed8;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">1</div>
+      <div><b>Create free Firebase project</b><br><span style="color:#64748b">Go to <a href="https://console.firebase.google.com" target="_blank" style="color:#1d4ed8;font-weight:600">console.firebase.google.com</a> → Add project → name it <b>frhs-nims</b> → Continue → Create project</span></div>
+    </div>
+    <div style="display:flex;gap:12px;margin-bottom:14px;font-size:13px;align-items:flex-start">
+      <div style="width:26px;height:26px;background:#1d4ed8;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">2</div>
+      <div><b>Enable Realtime Database</b><br><span style="color:#64748b">Left menu → Build → <b>Realtime Database</b> → Create database → choose any region → <b>Start in test mode</b> → Enable</span></div>
+    </div>
+    <div style="display:flex;gap:12px;margin-bottom:14px;font-size:13px;align-items:flex-start">
+      <div style="width:26px;height:26px;background:#1d4ed8;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">3</div>
+      <div><b>Paste config into the HTML file</b><br><span style="color:#64748b">Project Settings ⚙️ → Your apps → Web icon → Register app → copy the 7 values → open <b>FRHS_NIMS.html</b> in Notepad → find <code style="background:#f1f5f9;padding:1px 4px;border-radius:3px">FIREBASE_CONFIG</code> at the top → replace the PASTE_ values</span></div>
+    </div>
+    <div style="display:flex;gap:12px;font-size:13px;align-items:flex-start">
+      <div style="width:26px;height:26px;background:#0f766e;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">4</div>
+      <div><b>Deploy to Netlify (free hosting)</b><br><span style="color:#64748b">Go to <a href="https://netlify.com/drop" target="_blank" style="color:#1d4ed8;font-weight:600">netlify.com/drop</a> → drag & drop the updated HTML file → get a permanent URL → share that URL with your whole team</span></div>
+    </div>
+  </div>
+  <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:14px;font-size:13px;color:#15803d;margin-bottom:16px">
+    <b>✅ After this one-time setup:</b><br>
+    Your team just opens the URL — no configuration, no installation, no app download needed. Data is live and shared across all computers, phones and tablets automatically.
+  </div>
+  <div id="setup-info"></div>
+  <div style="font-size:11px;color:#94a3b8;text-align:center">Firebase free tier: unlimited users · 1GB storage · 100 simultaneous connections · No credit card required</div>
+</div>
+</div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div class="screen" id="login-screen">
+<div id="login-screen-inner" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1d4ed8,#0f766e)">
+<div class="lc">
+  <div class="ll">
+    <div class="oi"><i class="ti ti-heart-rate-monitor" style="font-size:28px;color:#1d4ed8"></i></div>
+    <h1>FRHS India</h1>
+    <p>Inventory Management System</p>
+    <div class="tl">Foundation for Reproductive Health Services India</div>
+  </div>
+  <div id="l-err" class="eb"></div>
+  <div class="fg"><label>LOGIN ID</label><input id="li-id" placeholder="e.g. admin or rj.jaipur" autocomplete="username"></div>
+  <div class="fg"><label>PASSWORD</label><input id="li-pw" type="password" autocomplete="current-password"></div>
+  <div class="fg"><label>ROLE</label>
+    <select id="li-role">
+      <option value="admin">National Admin (Delhi HQ)</option>
+      <option value="state">State Coordinator</option>
+      <option value="pc">Project Coordinator</option>
+    </select>
+  </div>
+  <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="doLogin()"><i class="ti ti-login"></i> Sign In</button>
+  <div class="db">
+    <b>Default logins (change after first use):</b><br>
+    Admin HQ: <b>admin</b> / Admin@2025<br>
+    State RJ: <b>state.rj</b> / State@2025 &nbsp;|&nbsp; MP: <b>state.mp</b> / State@2025<br>
+    State UP: <b>state.up</b> / State@2025 &nbsp;|&nbsp; DL: <b>state.dl</b> / State@2025<br>
+    PC Jaipur: <b>rj.jaipur</b> / PC@2025 &nbsp;|&nbsp; Jodhpur: <b>rj.jodhpur</b> / PC@2025<br>
+    PC Bhopal: <b>mp.bhopal</b> / PC@2025 &nbsp;|&nbsp; Indore: <b>mp.indore</b> / PC@2025<br>
+    PC Lucknow: <b>up.lucknow</b> / PC@2025 &nbsp;|&nbsp; Agra: <b>up.agra</b> / PC@2025<br>
+    PC New Delhi: <b>dl.newdelhi</b> / PC@2025
+  </div>
+</div>
+</div>
+</div>
+
+<!-- APP -->
+<div class="screen" id="app-screen">
+<div class="layout">
+<div class="sb">
+  <div class="sb-logo">
+    <h1><i class="ti ti-heart-rate-monitor" style="color:#60a5fa"></i> FRHS India</h1>
+    <p id="sb-org">Inventory Management</p>
+  </div>
+  <div class="sb-user">
+    <div class="av" id="sb-av"></div>
+    <div class="su-info"><p id="sb-un"></p><span id="sb-ur"></span></div>
+  </div>
+  <div id="sb-nav"></div>
+  <div class="sb-bot">
+    <button class="btn btn-sm" style="width:100%;justify-content:center;background:#1e293b;color:#94a3b8;border-color:#334155" onclick="doLogout()"><i class="ti ti-logout"></i> Logout</button>
+  </div>
+</div>
+
+<div class="ma">
+<div class="topbar no-print">
+  <span class="topbar-title" id="pg-title">Dashboard</span>
+  <span id="live-indicator" title="Real-time sync active"><span class="live-dot"></span><span style="font-size:11px;color:#22c55e">Live</span></span>
+  <div style="display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap">
+    <input type="text" id="gs" placeholder="🔍 Search..." style="width:170px" oninput="rCP()">
+    <select id="gstate" onchange="rCP()" style="display:none"><option value="">All States</option></select>
+    <select id="gdist" onchange="rCP()" style="display:none"><option value="">All Districts</option></select>
+    <select id="gstatus" onchange="rCP()"><option value="">All Status</option><option>Active</option><option>Under Maintenance</option><option>Condemned</option><option>In Transit</option></select>
+  </div>
+</div>
+
+<div class="ct">
+
+<!-- DASHBOARD -->
+<div class="pg active" id="pg-dashboard">
+  <div class="metrics" id="d-metrics"></div>
+  <div style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">
+    <h2 style="font-size:14px;font-weight:600">Category-wise breakdown</h2>
+    <span style="font-size:12px;color:var(--text2)">Click a card to filter assets →</span>
+  </div>
+  <div class="cat-grid" id="cat-cards"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+    <div class="card"><div class="ch"><h2>Category distribution</h2></div><div style="padding:16px" id="cat-bars"></div></div>
+    <div class="card"><div class="ch"><h2>Status overview</h2></div><div style="padding:16px" id="stat-ov"></div></div>
+  </div>
+  <div id="xfr-alert"></div>
+  <div class="card">
+    <div class="ch"><h2>Recent assets</h2></div>
+    <table><thead><tr><th style="width:140px">Code</th><th>Name</th><th style="width:80px">Category</th><th style="width:90px">State</th><th style="width:90px">District</th><th style="width:95px">Status</th></tr></thead>
+    <tbody id="d-recent"></tbody></table>
+  </div>
+</div>
+
+<!-- ASSETS -->
+<div class="pg" id="pg-assets">
+  <div id="bulk-asset-bar" class="bulk-bar no-print">
+    <i class="ti ti-checkbox" style="color:var(--blue)"></i>
+    <span id="bulk-asset-count" style="font-weight:600;color:var(--blue)">0 selected</span>
+    <button class="btn btn-danger btn-sm" onclick="bulkDeleteAssets()"><i class="ti ti-trash"></i> Delete selected</button>
+    <button class="btn btn-sm" onclick="clearAssetSel()"><i class="ti ti-x"></i> Clear</button>
+  </div>
+  <div class="card">
+    <div class="ch">
+      <h2>Asset registry</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" class="no-print">
+        <button class="btn btn-sm" onclick="exportCSV()"><i class="ti ti-download"></i> Export CSV</button>
+        <button class="btn btn-sm" onclick="dlTemplate()"><i class="ti ti-file-spreadsheet"></i> Template</button>
+        <button class="btn btn-sm" onclick="document.getElementById('bulk-file').click()"><i class="ti ti-upload"></i> Bulk Import</button>
+        <input type="file" id="bulk-file" accept=".csv" style="display:none" onchange="bulkImport(event)">
+        <button class="btn btn-primary btn-sm" onclick="openAddAsset()"><i class="ti ti-plus"></i> Add asset</button>
+      </div>
+    </div>
+    <table><thead><tr>
+      <th style="width:36px" id="asset-sel-hdr"></th>
+      <th style="width:135px">Code</th><th>Name</th><th style="width:78px">Cat.</th>
+      <th style="width:80px">State</th><th style="width:80px">District</th>
+      <th style="width:80px">Condition</th><th style="width:95px">Status</th><th style="width:80px">Actions</th>
+    </tr></thead>
+    <tbody id="asset-rows"></tbody></table>
+  </div>
+</div>
+
+<!-- TRANSFERS -->
+<div class="pg" id="pg-transfers">
+  <div id="xfr-main-content"></div>
+</div>
+
+<!-- DISPOSALS -->
+<div class="pg" id="pg-disposals">
+  <div id="disp-main-content"></div>
+</div>
+
+<!-- USERS -->
+<div class="pg" id="pg-users">
+  <div id="bulk-user-bar" class="bulk-bar no-print">
+    <i class="ti ti-checkbox" style="color:var(--blue)"></i>
+    <span id="bulk-user-count" style="font-weight:600;color:var(--blue)">0 selected</span>
+    <button class="btn btn-danger btn-sm" onclick="bulkDeleteUsers()"><i class="ti ti-trash"></i> Delete selected</button>
+    <button class="btn btn-sm" onclick="clearUserSel()"><i class="ti ti-x"></i> Clear</button>
+  </div>
+  <div class="card">
+    <div class="ch"><h2>User management</h2>
+      <button class="btn btn-primary btn-sm no-print" onclick="openAddUser()"><i class="ti ti-plus"></i> Add user</button>
+    </div>
+    <table><thead><tr>
+      <th style="width:36px" id="user-sel-hdr"></th>
+      <th style="width:140px">Login ID</th><th>Full name</th><th style="width:80px">Role</th>
+      <th style="width:90px">State</th><th style="width:100px">District</th><th style="width:65px">Status</th><th style="width:55px"></th>
+    </tr></thead>
+    <tbody id="user-rows"></tbody></table>
+  </div>
+</div>
+
+<!-- STATES -->
+<div class="pg" id="pg-states">
+  <div style="font-size:15px;font-weight:600;margin-bottom:14px">State-wise overview</div>
+  <div class="sg" id="state-grid"></div>
+</div>
+
+<!-- REPORTS -->
+<div class="pg" id="pg-reports">
+  <div class="no-print" style="margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <h2 style="font-size:15px;font-weight:600;flex:1">Reports & analytics</h2>
+    <button class="btn btn-sm" onclick="window.print()"><i class="ti ti-printer"></i> Print</button>
+    <button class="btn btn-sm" onclick="exportRptCSV()"><i class="ti ti-file-spreadsheet"></i> Export CSV</button>
+    <button class="btn btn-success btn-sm" onclick="exportExcel()"><i class="ti ti-file-excel"></i> Export Excel</button>
+    <button class="btn btn-primary btn-sm" onclick="exportRptHTML()"><i class="ti ti-download"></i> Download HTML</button>
+  </div>
+  <div class="no-print" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+    <div class="fg" style="margin:0;flex:1;min-width:130px"><label>STATE</label><select id="rpt-state" onchange="renderReports()" style="width:100%"><option value="">All states</option></select></div>
+    <div class="fg" style="margin:0;flex:1;min-width:130px"><label>DISTRICT</label><select id="rpt-dist" onchange="renderReports()" style="width:100%"><option value="">All districts</option></select></div>
+    <div class="fg" style="margin:0;flex:1;min-width:120px"><label>CATEGORY</label><select id="rpt-cat" onchange="renderReports()" style="width:100%"><option value="">All categories</option></select></div>
+    <div class="fg" style="margin:0;flex:1;min-width:100px"><label>STATUS</label><select id="rpt-st" onchange="renderReports()" style="width:100%"><option value="">All status</option></select></div>
+    <div class="fg" style="margin:0;flex:1;min-width:90px"><label>YEAR</label><select id="rpt-yr" onchange="renderReports()" style="width:100%"><option value="">All years</option></select></div>
+    <button class="btn btn-sm no-print" onclick="resetRptFilters()"><i class="ti ti-refresh"></i> Reset</button>
+  </div>
+  <div id="rpt-content"></div>
+</div>
+
+<!-- AUDIT -->
+<div class="pg" id="pg-audit">
+  <div class="card">
+    <div class="ch"><h2>Audit log</h2>
+      <button class="btn btn-sm no-print" onclick="exportAuditCSV()"><i class="ti ti-download"></i> Export</button>
+    </div>
+    <table><thead><tr><th style="width:140px">Timestamp</th><th style="width:150px">Asset code</th><th>Action</th><th style="width:90px">State</th><th style="width:110px">By</th></tr></thead>
+    <tbody id="audit-rows"></tbody></table>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="pg" id="pg-profile"><div style="max-width:460px"><div class="card" id="prof-card"></div></div></div>
+
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="ov" id="ov">
+<div class="mo" id="mo-box">
+  <div class="mh"><h2 id="mo-title">Modal</h2><button class="btn btn-sm" onclick="cMo()"><i class="ti ti-x"></i></button></div>
+  <div class="mb" id="mo-body"></div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════
+const SD={
+  "Rajasthan":{code:"RJ",dists:["Jaipur","Jodhpur","Udaipur","Kota","Bikaner","Ajmer","Sikar","Alwar","Bharatpur","Pali","Barmer","Nagaur"]},
+  "Madhya Pradesh":{code:"MP",dists:["Bhopal","Indore","Gwalior","Jabalpur","Ujjain","Rewa","Sagar","Satna","Ratlam","Dewas"]},
+  "Uttar Pradesh":{code:"UP",dists:["Lucknow","Agra","Varanasi","Kanpur","Prayagraj","Meerut","Bareilly","Gorakhpur","Aligarh","Moradabad"]},
+  "Delhi":{code:"DL",dists:["Central Delhi","East Delhi","West Delhi","North Delhi","South Delhi","New Delhi","North West Delhi","South West Delhi"]}
+};
+const DC={Jaipur:"JP",Jodhpur:"JD",Udaipur:"UD",Kota:"KT",Bikaner:"BK",Ajmer:"AJ",Sikar:"SK",Alwar:"AL",Bharatpur:"BP",Pali:"PL",Barmer:"BR",Nagaur:"NR",Bhopal:"BH",Indore:"IN",Gwalior:"GW",Jabalpur:"JB",Ujjain:"UJ",Rewa:"RW",Sagar:"SG",Satna:"SA",Ratlam:"RL",Dewas:"DW",Lucknow:"LK",Agra:"AG",Varanasi:"VR",Kanpur:"KP",Prayagraj:"PR",Meerut:"MT",Bareilly:"BY",Gorakhpur:"GK",Aligarh:"AL2",Moradabad:"MB2","Central Delhi":"CD","East Delhi":"ED","West Delhi":"WD","North Delhi":"ND","South Delhi":"SD","New Delhi":"NW","North West Delhi":"NWD","South West Delhi":"SWD"};
+const CATS={clinical:"CE",it:"IT",ambulance:"AM",furniture:"FN",office:"OA"};
+const CL={clinical:"Clinical",it:"IT",ambulance:"Ambulance",furniture:"Furniture",office:"Office"};
+const CC={clinical:"bb",it:"bt",ambulance:"br",furniture:"ba",office:"bx"};
+const CS={clinical:{g:"linear-gradient(135deg,#1d4ed8,#2563eb)",i:"ti-stethoscope",c:"#1d4ed8"},it:{g:"linear-gradient(135deg,#0f766e,#0d9488)",i:"ti-device-laptop",c:"#0f766e"},ambulance:{g:"linear-gradient(135deg,#b91c1c,#dc2626)",i:"ti-ambulance",c:"#b91c1c"},furniture:{g:"linear-gradient(135deg,#92400e,#b45309)",i:"ti-armchair",c:"#92400e"},office:{g:"linear-gradient(135deg,#374151,#4b5563)",i:"ti-printer",c:"#374151"}};
+const SUBCATS={clinical:["ECG Machine","Ventilator","X-Ray Machine","Ultrasound Machine","MRI Machine","CT Scan","Defibrillator","Pulse Oximeter","Oxygen Concentrator","Blood Pressure Monitor","Lab Equipment","Surgical Equipment","Dialysis Machine","Infusion Pump","Other Clinical"],it:["Desktop Computer","Laptop","Tablet","Server","Network Equipment","Printer/Scanner","CCTV/Security","UPS/Battery Backup","Projector","Telephone System","Other IT"],ambulance:["BLS Ambulance","ALS Ambulance","Patient Transport Van","Hearse Van","Mobile Medical Unit","Other Ambulance"],furniture:["Chair/Sofa","Office Desk/Table","Examination Table","Patient Bed","Steel Almirah/Cabinet","Workstation","Waiting Bench","Conference Table","Other Furniture"],office:["Photocopier","Laser Printer","Generator/Inverter","Air Conditioner","Water Purifier","Fire Extinguisher","CCTV Camera","Fax Machine","Shredder","Other Office"]};
+const STATS=["Active","Under Maintenance","In Transit","Condemned","Disposed","Sold"];
+const CONDS=["Good","Fair","Poor","Damaged/Non-working"];
+const RS={admin:{bg:"#6d28d9",l:"National Admin"},state:{bg:"#0f766e",l:"State Coordinator"},pc:{bg:"#1d4ed8",l:"Project Coordinator"}};
+
+// Transfer status flow:
+// pending_loc1 → source dispatches → dispatched (asset = In Transit)
+// → destination receives → received → admin final approval → completed
+// Rejected at any step → rejected (asset restored to Active)
+
+const XFR_STATUS={
+  pending_loc1:{label:"Awaiting dispatch from source",badge:"ba",step:0},
+  dispatched:{label:"In transit · Awaiting receipt at destination",badge:"bt",step:1},
+  received:{label:"Received · Awaiting Admin final approval",badge:"bo",step:2},
+  completed:{label:"Completed — transfer done",badge:"bg",step:3},
+  rejected:{label:"Rejected",badge:"br",step:-1}
+};
+
+// Disposal flow:
+// pending_admin → Admin approves/rejects → approved → asset marked Disposed/Sold
+const DISP_STATUS={
+  pending_admin:{label:"Awaiting Admin approval",badge:"ba"},
+  approved:{label:"Approved — disposal/sale completed",badge:"bg"},
+  rejected:{label:"Rejected by Admin",badge:"br"}
+};
+const DISP_TYPES={dispose:"Disposal (write-off)",sell:"Sale / Auction"};
+
+// ═══════════════════════════════════════════════
+// ★ ADMIN: FILL THESE 5 VALUES ONCE, THEN DEPLOY
+// Get them from: console.firebase.google.com
+// Project Settings → Your apps → Web app (</>)
+// ═══════════════════════════════════════════════
+const FIREBASE_CONFIG = {
+  apiKey:            "PASTE_YOUR_API_KEY_HERE",
+  authDomain:        "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL:       "PASTE_YOUR_DATABASE_URL_HERE",
+  projectId:         "PASTE_YOUR_PROJECT_ID",
+  storageBucket:     "PASTE_YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "PASTE_YOUR_SENDER_ID",
+  appId:             "PASTE_YOUR_APP_ID"
+};
+// ═══════════════════════════════════════════════
+
+let db=null,fbApp=null;
+
+function isConfigured(){
+  return FIREBASE_CONFIG.apiKey&&!FIREBASE_CONFIG.apiKey.includes("PASTE_")&&
+         FIREBASE_CONFIG.databaseURL&&!FIREBASE_CONFIG.databaseURL.includes("PASTE_");
+}
+
+function initFirebase(){
+  if(!isConfigured()){hideLoader();showScreen("setup-screen");return;}
+  showLoader("Connecting to live database...");
+  try{
+    if(!fbApp)fbApp=firebase.initializeApp(FIREBASE_CONFIG);
+    db=firebase.database();
+    db.ref(".info/connected").on("value",snap=>{
+      const el=document.getElementById("live-indicator");
+      if(el)el.innerHTML=snap.val()
+        ?`<span class="live-dot"></span><span style="font-size:11px;color:#22c55e">Live</span>`
+        :`<span style="width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;margin-right:4px"></span><span style="font-size:11px;color:#ef4444">Reconnecting...</span>`;
+    });
+    db.ref(".info/connected").once("value").then(()=>{
+      hideLoader();checkAndSeedData();
+    }).catch(e=>{
+      hideLoader();showScreen("setup-screen");
+      document.getElementById("setup-info").innerHTML=`<div style="background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;border-radius:8px;padding:12px;margin-top:12px;font-size:13px"><b>❌ Connection failed:</b> ${e.message}<br><br>Ensure your Firebase Database URL is correct and rules are set to <b>test mode</b>.</div>`;
+    });
+  }catch(e){
+    hideLoader();showScreen("setup-screen");
+    document.getElementById("setup-info").innerHTML=`<div style="background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;border-radius:8px;padding:12px;margin-top:12px;font-size:13px"><b>❌ Config error:</b> ${e.message}</div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════
+// DATA LAYER — all reads/writes go to Firebase
+// ═══════════════════════════════════════════════
+let USERS={},ASSETS={},TRANSFERS={},DISPOSALS={},AUDIT={};
+let unsubFns=[];
+
+function dbSet(path,data){return db.ref(path).set(data);}
+function dbUpdate(path,data){return db.ref(path).update(data);}
+function dbPush(path,data){return db.ref(path).push(data);}
+function dbRemove(path){return db.ref(path).remove();}
+
+function listenAll(){
+  // Unsubscribe previous listeners
+  unsubFns.forEach(fn=>fn());unsubFns=[];
+  const paths=["users","assets","transfers","disposals","audit"];
+  paths.forEach(p=>{
+    const ref=db.ref(p);
+    const fn=ref.on("value",snap=>{
+      const val=snap.val()||{};
+      if(p==="users")USERS=val;
+      if(p==="assets")ASSETS=val;
+      if(p==="transfers")TRANSFERS=val;
+      if(p==="disposals")DISPOSALS=val;
+      if(p==="audit")AUDIT=val;
+      // Re-render current page on any data change
+      if(CU){updXB();rCP();}
+    });
+    unsubFns.push(()=>ref.off("value",fn));
+  });
+}
+
+function getArr(obj){return Object.entries(obj||{}).map(([k,v])=>({...v,_key:k}));}
+
+// ═══════════════════════════════════════════════
+// SEED DATA — runs only if DB is empty
+// ═══════════════════════════════════════════════
+async function checkAndSeedData(){
+  showLoader("Loading data...");
+  const snap=await db.ref("users").once("value");
+  if(!snap.val()){
+    showLoader("Setting up initial data...");
+    await seedUsers();
+    await seedAssets();
+  }
+  hideLoader();
+  showScreen("login-screen");
+  listenAll();
+}
+
+async function seedUsers(){
+  const users=[
+    {loginId:"admin",name:"National Admin",role:"admin",state:"",district:"",password:"Admin@2025",active:true,email:"admin@frhsindia.org",phone:""},
+    {loginId:"state.rj",name:"RJ State Coordinator",role:"state",state:"Rajasthan",district:"",password:"State@2025",active:true,email:"rj@frhsindia.org",phone:""},
+    {loginId:"state.mp",name:"MP State Coordinator",role:"state",state:"Madhya Pradesh",district:"",password:"State@2025",active:true,email:"mp@frhsindia.org",phone:""},
+    {loginId:"state.up",name:"UP State Coordinator",role:"state",state:"Uttar Pradesh",district:"",password:"State@2025",active:true,email:"up@frhsindia.org",phone:""},
+    {loginId:"state.dl",name:"Delhi State Coordinator",role:"state",state:"Delhi",district:"",password:"State@2025",active:true,email:"dl@frhsindia.org",phone:""},
+    {loginId:"rj.jaipur",name:"Jaipur Project Coordinator",role:"pc",state:"Rajasthan",district:"Jaipur",password:"PC@2025",active:true,email:"jaipur.rj@frhsindia.org",phone:""},
+    {loginId:"rj.jodhpur",name:"Jodhpur Project Coordinator",role:"pc",state:"Rajasthan",district:"Jodhpur",password:"PC@2025",active:true,email:"jodhpur.rj@frhsindia.org",phone:""},
+    {loginId:"mp.bhopal",name:"Bhopal Project Coordinator",role:"pc",state:"Madhya Pradesh",district:"Bhopal",password:"PC@2025",active:true,email:"bhopal.mp@frhsindia.org",phone:""},
+    {loginId:"mp.indore",name:"Indore Project Coordinator",role:"pc",state:"Madhya Pradesh",district:"Indore",password:"PC@2025",active:true,email:"indore.mp@frhsindia.org",phone:""},
+    {loginId:"up.lucknow",name:"Lucknow Project Coordinator",role:"pc",state:"Uttar Pradesh",district:"Lucknow",password:"PC@2025",active:true,email:"lucknow.up@frhsindia.org",phone:""},
+    {loginId:"up.agra",name:"Agra Project Coordinator",role:"pc",state:"Uttar Pradesh",district:"Agra",password:"PC@2025",active:true,email:"agra.up@frhsindia.org",phone:""},
+    {loginId:"dl.newdelhi",name:"New Delhi Project Coordinator",role:"pc",state:"Delhi",district:"New Delhi",password:"PC@2025",active:true,email:"newdelhi.dl@frhsindia.org",phone:""},
+  ];
+  const updates={};users.forEach((u,i)=>{updates[`users/u${i+1}`]=u;});
+  await dbUpdate("/",updates);
+}
+
+async function seedAssets(){
+  const assets=[
+    {code:"RJ-JP-CE-2024-0001",name:"ECG Machine",cat:"clinical",subcat:"ECG Machine",state:"Rajasthan",district:"Jaipur",location:"Cardiology Ward",condition:"Good",status:"Active",make:"BPL Medical",model:"ECG-108",year:2024,value:85000,serialNo:"BPL24001",note:"Calibrated Jan 2025",createdAt:nowTs()},
+    {code:"RJ-JP-CE-2024-0002",name:"Ventilator",cat:"clinical",subcat:"Ventilator",state:"Rajasthan",district:"Jaipur",location:"ICU",condition:"Good",status:"Active",make:"Drager",model:"Evita-4",year:2024,value:450000,serialNo:"DRG24002",note:"",createdAt:nowTs()},
+    {code:"RJ-JD-CE-2023-0001",name:"X-Ray Machine",cat:"clinical",subcat:"X-Ray Machine",state:"Rajasthan",district:"Jodhpur",location:"Radiology",condition:"Fair",status:"Under Maintenance",make:"Siemens",model:"Multix-Pro",year:2023,value:320000,serialNo:"SIE23001",note:"Tube replacement due",createdAt:nowTs()},
+    {code:"RJ-JP-IT-2024-0001",name:"Desktop Computer",cat:"it",subcat:"Desktop Computer",state:"Rajasthan",district:"Jaipur",location:"Admin Office",condition:"Good",status:"Active",make:"HP",model:"EliteDesk 800",year:2024,value:55000,serialNo:"HP24001",note:"",createdAt:nowTs()},
+    {code:"RJ-JP-AM-2023-0001",name:"BLS Ambulance",cat:"ambulance",subcat:"BLS Ambulance",state:"Rajasthan",district:"Jaipur",location:"SMS Hospital",condition:"Good",status:"Active",make:"TATA",model:"Winger",year:2023,value:850000,serialNo:"RJ14CA2201",note:"",createdAt:nowTs()},
+    {code:"RJ-AJ-FN-2023-0001",name:"Office Chairs (20)",cat:"furniture",subcat:"Chair/Sofa",state:"Rajasthan",district:"Ajmer",location:"CMO Block-2",condition:"Good",status:"Active",make:"Godrej",model:"Interio Neo",year:2023,value:60000,serialNo:"GDJ23020",note:"",createdAt:nowTs()},
+    {code:"MP-BH-CE-2024-0001",name:"Ultrasound Machine",cat:"clinical",subcat:"Ultrasound Machine",state:"Madhya Pradesh",district:"Bhopal",location:"OBG Ward",condition:"Good",status:"Active",make:"GE Healthcare",model:"Logiq P6",year:2024,value:680000,serialNo:"GE24001",note:"",createdAt:nowTs()},
+    {code:"MP-IN-IT-2024-0001",name:"Laptop",cat:"it",subcat:"Laptop",state:"Madhya Pradesh",district:"Indore",location:"CMO Office",condition:"Good",status:"Active",make:"Dell",model:"Latitude 5540",year:2024,value:72000,serialNo:"DEL24001",note:"Assigned to CMO",createdAt:nowTs()},
+    {code:"MP-BH-AM-2023-0001",name:"ALS Ambulance",cat:"ambulance",subcat:"ALS Ambulance",state:"Madhya Pradesh",district:"Bhopal",location:"Hamidia Hospital",condition:"Good",status:"Active",make:"Force",model:"Traveller",year:2023,value:1200000,serialNo:"MP04CA3301",note:"",createdAt:nowTs()},
+    {code:"UP-LK-CE-2024-0001",name:"MRI Machine",cat:"clinical",subcat:"MRI Machine",state:"Uttar Pradesh",district:"Lucknow",location:"Radiology Dept",condition:"Good",status:"Active",make:"Philips",model:"Ingenia 1.5T",year:2024,value:15000000,serialNo:"PHL24001",note:"",createdAt:nowTs()},
+    {code:"UP-AG-IT-2024-0001",name:"Server & Rack",cat:"it",subcat:"Server",state:"Uttar Pradesh",district:"Agra",location:"Data Center",condition:"Good",status:"Active",make:"Dell",model:"PowerEdge R550",year:2024,value:350000,serialNo:"DEL24S001",note:"",createdAt:nowTs()},
+    {code:"UP-VR-AM-2023-0001",name:"BLS Ambulance",cat:"ambulance",subcat:"BLS Ambulance",state:"Uttar Pradesh",district:"Varanasi",location:"BHU Hospital",condition:"Good",status:"Active",make:"TATA",model:"Winger",year:2023,value:850000,serialNo:"UP65CA1001",note:"",createdAt:nowTs()},
+    {code:"DL-NW-CE-2024-0001",name:"Defibrillator",cat:"clinical",subcat:"Defibrillator",state:"Delhi",district:"New Delhi",location:"Emergency Ward",condition:"Good",status:"Active",make:"Philips",model:"HeartStart XL",year:2024,value:95000,serialNo:"PHL24D001",note:"",createdAt:nowTs()},
+    {code:"DL-NW-IT-2024-0001",name:"Desktop Computer",cat:"it",subcat:"Desktop Computer",state:"Delhi",district:"New Delhi",location:"Head Office",condition:"Good",status:"Active",make:"HP",model:"EliteDesk 800 G9",year:2024,value:58000,serialNo:"HP24DL001",note:"",createdAt:nowTs()},
+    {code:"DL-CD-FN-2023-0001",name:"Conference Table",cat:"furniture",subcat:"Conference Table",state:"Delhi",district:"Central Delhi",location:"Meeting Room",condition:"Good",status:"Active",make:"Featherlite",model:"Executive Series",year:2023,value:85000,serialNo:"FTL23001",note:"",createdAt:nowTs()},
+  ];
+  const updates={};assets.forEach((a,i)=>{updates[`assets/a${i+1}`]=a;});
+  await dbUpdate("/",updates);
+  await addAudit("SYSTEM","Initial data seeded","All","system");
+}
+
+// ═══════════════════════════════════════════════
+// SESSION & LOGIN
+// ═══════════════════════════════════════════════
+let CU=null,cPg="dashboard";
+let selAssets=new Set(),selUsers=new Set();
+
+function doLogin(){
+  const id=document.getElementById("li-id").value.trim();
+  const pw=document.getElementById("li-pw").value;
+  const role=document.getElementById("li-role").value;
+  const err=document.getElementById("l-err");
+  const usersArr=getArr(USERS);
+  const u=usersArr.find(x=>x.loginId===id&&x.password===pw&&x.role===role&&x.active);
+  if(!u){err.style.display="block";err.innerHTML="<i class='ti ti-alert-circle'></i> Invalid credentials or role mismatch. Please try again.";return;}
+  err.style.display="none";CU=u;bootApp();
+}
+document.getElementById("li-pw").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin();});
+function doLogout(){
+  CU=null;unsubFns.forEach(f=>f());unsubFns=[];
+  showScreen("login-screen");
+}
+
+// ═══════════════════════════════════════════════
+// BOOT & NAV
+// ═══════════════════════════════════════════════
+const RNAV={
+  admin:[
+    {s:"Overview",i:[{ic:"ti-layout-dashboard",l:"Dashboard",p:"dashboard"},{ic:"ti-map",l:"States",p:"states"}]},
+    {s:"Assets",i:[{ic:"ti-box",l:"All assets",p:"assets"},{ic:"ti-transfer",l:"Transfers",p:"transfers",b:true},{ic:"ti-trash",l:"Disposals / Sales",p:"disposals",b2:true}]},
+    {s:"Admin",i:[{ic:"ti-users",l:"User management",p:"users"},{ic:"ti-chart-bar",l:"Reports",p:"reports"},{ic:"ti-clipboard-check",l:"Audit log",p:"audit"}]},
+    {s:"Account",i:[{ic:"ti-user",l:"My profile",p:"profile"}]}
+  ],
+  state:[
+    {s:"Overview",i:[{ic:"ti-layout-dashboard",l:"Dashboard",p:"dashboard"}]},
+    {s:"Assets",i:[{ic:"ti-box",l:"State assets",p:"assets"},{ic:"ti-transfer",l:"Transfers",p:"transfers",b:true},{ic:"ti-trash",l:"Disposals / Sales",p:"disposals",b2:true}]},
+    {s:"Reports",i:[{ic:"ti-chart-bar",l:"Reports",p:"reports"},{ic:"ti-clipboard-check",l:"Audit log",p:"audit"}]},
+    {s:"Account",i:[{ic:"ti-user",l:"My profile",p:"profile"}]}
+  ],
+  pc:[
+    {s:"Overview",i:[{ic:"ti-layout-dashboard",l:"Dashboard",p:"dashboard"}]},
+    {s:"Assets",i:[{ic:"ti-box",l:"District assets",p:"assets"},{ic:"ti-transfer",l:"Transfers",p:"transfers",b:true},{ic:"ti-trash",l:"Disposals / Sales",p:"disposals",b2:true}]},
+    {s:"Account",i:[{ic:"ti-clipboard-check",l:"Audit log",p:"audit"},{ic:"ti-user",l:"My profile",p:"profile"}]}
+  ]
+};
+
+function bootApp(){
+  const u=CU,rs=RS[u.role];
+  const init=u.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+  const av=document.getElementById("sb-av");av.textContent=init;av.style.background=rs.bg;av.style.color="#fff";
+  document.getElementById("sb-un").textContent=u.name;
+  document.getElementById("sb-ur").textContent=rs.l+(u.state?` · ${u.state.slice(0,12)}`:"");
+  document.getElementById("sb-org").textContent=u.role==="admin"?"Head Office · New Delhi":u.state+(u.district?` / ${u.district}`:"");
+  const gstate=document.getElementById("gstate"),gdist=document.getElementById("gdist");
+  if(u.role==="admin"){
+    gstate.style.display="";gdist.style.display="";
+    gstate.innerHTML='<option value="">All States</option>'+Object.keys(SD).map(s=>`<option>${s}</option>`).join("");
+    let d='<option value="">All Districts</option>';Object.values(SD).forEach(s=>s.dists.forEach(d2=>{d+=`<option>${d2}</option>`;}));gdist.innerHTML=d;
+  } else if(u.role==="state"){
+    gstate.style.display="none";gdist.style.display="";
+    gdist.innerHTML='<option value="">All Districts</option>'+(SD[u.state]?.dists.map(d=>`<option>${d}</option>`).join("")||"");
+  } else {gstate.style.display="none";gdist.style.display="none";}
+  buildRptFilters();buildNav();
+  showScreen("app-screen");
+  navTo("dashboard");
+}
+
+function buildNav(){
+  document.getElementById("sb-nav").innerHTML=RNAV[CU.role].map(sec=>`
+    <div class="nl">${sec.s}</div>
+    ${sec.i.map(it=>`<div class="ni" id="ni-${it.p}" onclick="navTo('${it.p}')"><i class="ti ${it.ic}"></i>${it.l}${it.b?`<span class="nb" id="xb" style="display:none">0</span>`:""}${it.b2?`<span class="nb" id="db" style="display:none;background:#9333ea">0</span>`:""}</div>`).join("")}
+  `).join("");
+  updXB();updDB();
+}
+
+function updXB(){
+  const el=document.getElementById("xb");if(!el)return;
+  const n=myPXfr().length;el.textContent=n;el.style.display=n?"":"none";
+  updDB();
+}
+
+function updDB(){
+  const el=document.getElementById("db");if(!el)return;
+  const n=myPendingDisposals().length;el.textContent=n;el.style.display=n?"":"none";
+}
+
+const PGT={dashboard:"Dashboard",assets:"Asset registry",transfers:"Asset transfers",disposals:"Disposals & Sales",users:"User management",states:"State overview",reports:"Reports & analytics",audit:"Audit log",profile:"My profile"};
+
+function navTo(p){
+  document.querySelectorAll(".ni").forEach(n=>n.classList.remove("active"));
+  document.querySelectorAll(".pg").forEach(pg=>pg.classList.remove("active"));
+  const ni=document.getElementById("ni-"+p);if(ni)ni.classList.add("active");
+  const pg=document.getElementById("pg-"+p);if(pg)pg.classList.add("active");
+  document.getElementById("pg-title").textContent=PGT[p]||p;
+  cPg=p;rCP();
+}
+function rCP(){rPg(cPg);}
+function rPg(p){({dashboard:rDash,assets:rAssets,transfers:rXfr,disposals:rDisposals,users:rUsers,states:rStates,reports:renderReports,audit:rAudit,profile:rProfile})[p]?.();}
+
+// ═══════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════
+function sAssets(){
+  let b=getArr(ASSETS);
+  if(CU.role==="state")b=b.filter(a=>a.state===CU.state);
+  if(CU.role==="pc")b=b.filter(a=>a.district===CU.district);
+  const q=document.getElementById("gs").value.toLowerCase();
+  const gs=document.getElementById("gstate").value,gd=document.getElementById("gdist").value,gt=document.getElementById("gstatus").value;
+  if(q)b=b.filter(a=>JSON.stringify(a).toLowerCase().includes(q));
+  if(gs)b=b.filter(a=>a.state===gs);
+  if(gd)b=b.filter(a=>a.district===gd);
+  if(gt)b=b.filter(a=>a.status===gt);
+  return b;
+}
+const sB=s=>`<span class="badge ${{Active:"bg","Under Maintenance":"ba",Condemned:"br","In Transit":"bt",Disposed:"bx",Sold:"bp"}[s]||"bx"}">${s}</span>`;
+const cB=c=>`<span class="badge ${{Good:"bg",Fair:"ba",Poor:"br","Damaged/Non-working":"br"}[c]||"bx"}">${c}</span>`;
+const catB=c=>`<span class="badge ${CC[c]||"bx"}">${CL[c]||c}</span>`;
+const roleB=r=>`<span class="badge ${{admin:"bp",state:"bt",pc:"bb"}[r]||"bx"}">${{admin:"Admin",state:"State Coord.",pc:"Project Coord."}[r]||r}</span>`;
+const nowTs=()=>new Date().toLocaleString("sv").slice(0,16);
+const fmtINR=n=>"₹ "+Number(n||0).toLocaleString("en-IN");
+function gCode(cat,state,district,year){
+  const sc=SD[state]?.code||state.slice(0,2).toUpperCase();
+  const diC=DC[district]||district.slice(0,2).toUpperCase();
+  const seq=getArr(ASSETS).filter(a=>a.state===state&&a.district===district&&a.cat===cat&&a.year===year).length+1;
+  return`${sc}-${diC}-${CATS[cat]||"XX"}-${year}-${String(seq).padStart(4,"0")}`;
+}
+async function addAudit(code,action,state,by){
+  await dbPush("audit",{ts:nowTs(),code,action,state,by});
+}
+
+// ═══════════════════════════════════════════════
+// SCREENS
+// ═══════════════════════════════════════════════
+function showScreen(id){
+  ["setup-screen","login-screen","app-screen"].forEach(s=>{
+    const el=document.getElementById(s);
+    el.classList.remove("show");
+    el.style.display="none";
+  });
+  const el=document.getElementById(id);
+  el.style.display="block";
+  el.classList.add("show");
+}
+function showLoader(msg){
+  document.getElementById("loader").style.display="flex";
+  document.getElementById("loader-msg").textContent=msg||"Loading...";
+}
+function hideLoader(){document.getElementById("loader").style.display="none";}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════
+function rDash(){
+  const list=sAssets();
+  const byCat={},bySt={},byState={};
+  list.forEach(a=>{byCat[a.cat]=(byCat[a.cat]||0)+1;bySt[a.status]=(bySt[a.status]||0)+1;byState[a.state]=(byState[a.state]||0)+1;});
+  const total=list.length;
+  document.getElementById("d-metrics").innerHTML=`
+    <div class="mc"><div class="lbl">Total assets</div><div class="val">${total}</div><div class="sub">all categories</div></div>
+    <div class="mc"><div class="lbl">Active</div><div class="val" style="color:var(--green)">${bySt.Active||0}</div><div class="sub">${total?Math.round((bySt.Active||0)/total*100):0}%</div></div>
+    <div class="mc"><div class="lbl">Maintenance</div><div class="val" style="color:var(--amber)">${bySt["Under Maintenance"]||0}</div></div>
+    <div class="mc"><div class="lbl">In Transit</div><div class="val" style="color:var(--teal)">${bySt["In Transit"]||0}</div></div>
+    <div class="mc"><div class="lbl">Condemned</div><div class="val" style="color:var(--red)">${bySt.Condemned||0}</div></div>
+    ${CU.role==="admin"?`<div class="mc"><div class="lbl">States</div><div class="val" style="color:var(--blue)">${Object.keys(byState).length}</div></div>`:""}
+    ${CU.role!=="pc"?`<div class="mc"><div class="lbl">Districts</div><div class="val" style="color:var(--purple)">${[...new Set(list.map(a=>a.district))].length}</div></div>`:""}
+    <div class="mc"><div class="lbl">Total value</div><div class="val" style="font-size:14px;color:var(--blue)">${fmtINR(list.reduce((s,a)=>s+(a.value||0),0))}</div></div>
+  `;
+  // Category cards with sub-category breakdown
+  document.getElementById("cat-cards").innerHTML=Object.entries(CL).map(([k,lbl])=>{
+    const ca=list.filter(a=>a.cat===k),v=ca.length,act=ca.filter(a=>a.status==="Active").length;
+    const subMap={};ca.forEach(a=>{const sc=a.subcat||"Other";subMap[sc]=(subMap[sc]||0)+1;});
+    const topSubs=Object.entries(subMap).sort((a,b)=>b[1]-a[1]).slice(0,4);
+    const subHtml=topSubs.map(([sc,cnt])=>`<div style="display:flex;justify-content:space-between;font-size:10px;opacity:.9;margin-top:3px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px">${sc}</span><span style="font-weight:700;flex-shrink:0;margin-left:4px">${cnt}</span></div>`).join("");
+    return`<div class="cat-card" style="background:${CS[k].g};color:#fff" onclick="fByCat('${k}')">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <div class="ci" style="margin-bottom:0"><i class="ti ${CS[k].i}"></i></div>
+        <div style="text-align:right"><div class="cv" style="font-size:26px">${v}</div></div>
+      </div>
+      <div class="cl">${lbl}</div>
+      <div style="font-size:11px;opacity:.75;margin-bottom:${topSubs.length?"8px":"0"}">${act} active · ${v-act} other</div>
+      ${topSubs.length?`<div style="border-top:1px solid rgba(255,255,255,.25);padding-top:8px">${subHtml}${Object.keys(subMap).length>4?`<div style="font-size:10px;opacity:.7;margin-top:3px">+${Object.keys(subMap).length-4} more</div>`:""}</div>`:""}
+    </div>`;
+  }).join("");
+  document.getElementById("cat-bars").innerHTML=Object.entries(CL).map(([k,lbl])=>{
+    const v=byCat[k]||0,pct=total?Math.round(v/total*100):0;
+    return`<div class="bar-r"><div class="bar-i"><span style="font-weight:600">${lbl}</span><span style="color:var(--text2)">${v} (${pct}%)</span></div><div class="bar-t"><div class="bar-f" style="width:${pct}%;background:${CS[k].c}"></div></div></div>`;
+  }).join("");
+  const SC={"Active":"#15803d","Under Maintenance":"#b45309","Condemned":"#b91c1c","In Transit":"#0f766e"};
+  const SBG={"Active":"#f0fdf4","Under Maintenance":"#fffbeb","Condemned":"#fef2f2","In Transit":"#f0fdfa"};
+  document.getElementById("stat-ov").innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">`+
+    STATS.map(s=>`<div style="background:${SBG[s]};border-radius:var(--rs);padding:12px"><div style="font-size:11px;font-weight:700;color:${SC[s]};margin-bottom:2px">${s}</div><div style="font-size:28px;font-weight:700;color:${SC[s]}">${bySt[s]||0}</div></div>`).join("")+'</div>';
+  const pending=myPXfr();
+  const pendingDisp=myPendingDisposals();
+  document.getElementById("xfr-alert").innerHTML=
+    (pending.length?`<div class="alert a-orange" style="margin-bottom:12px" onclick="navTo('transfers')"><i class="ti ti-bell-ringing"></i><div><b>${pending.length} transfer${pending.length>1?"s":""} awaiting your action</b><br><span style="font-size:12px">Click to review →</span></div></div>`:"") +
+    (pendingDisp.length?`<div class="alert" style="background:#f5f3ff;border:1px solid #d8b4fe;color:#6d28d9;margin-bottom:16px;cursor:pointer" onclick="navTo('disposals')"><i class="ti ti-trash"></i><div><b>${pendingDisp.length} disposal/sale request${pendingDisp.length>1?"s":""} awaiting your action</b><br><span style="font-size:12px">Click to review and approve →</span></div></div>`:"");
+  document.getElementById("d-recent").innerHTML=[...list].slice(-6).reverse().map(a=>`<tr>
+    <td><span class="cp">${a.code}</span></td><td>${a.name}</td><td>${catB(a.cat)}</td>
+    <td>${a.state}</td><td>${a.district}</td><td>${sB(a.status)}</td>
+  </tr>`).join("")||`<tr><td colspan="6"><div class="es"><i class="ti ti-box-off"></i>No assets</div></td></tr>`;
+}
+function fByCat(cat){document.getElementById("gs").value=CL[cat];navTo("assets");}
+
+// ═══════════════════════════════════════════════
+// ASSETS
+// ═══════════════════════════════════════════════
+function rAssets(){
+  const list=sAssets(),isAdmin=CU.role==="admin";
+  document.getElementById("asset-sel-hdr").innerHTML=isAdmin?`<input type="checkbox" id="sel-all-a" onclick="togAllAssets(this)">`:"";
+  const xfrArr=getArr(TRANSFERS);
+  document.getElementById("asset-rows").innerHTML=list.length?list.map(a=>{
+    const xfr=xfrArr.find(t=>t.assetCode===a.code&&!["completed","rejected"].includes(t.status));
+    return`<tr>
+      <td>${isAdmin?`<input type="checkbox" class="a-cb" value="${a._key}" onchange="updAssetSel()">`:""}</td>
+      <td><span class="cp">${a.code}</span></td><td title="${a.name}">${a.name}</td>
+      <td>${catB(a.cat)}</td><td>${a.state}</td><td>${a.district}</td>
+      <td>${cB(a.condition)}</td><td>${sB(a.status)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm" onclick="viewAsset('${a._key}')"><i class="ti ti-eye"></i></button>
+        ${a.status==="Active"&&!xfr?`<button class="btn btn-sm" style="color:var(--teal);border-color:var(--teal);margin-left:3px" onclick="openXfrInit('${a._key}')"><i class="ti ti-transfer"></i></button>`:""}
+        ${(a.status==="Active"||a.status==="Under Maintenance"||a.status==="Condemned"||a.condition==="Damaged/Non-working")?`<button class="btn btn-sm" style="color:#9333ea;border-color:#d8b4fe;margin-left:3px" onclick="openDispInit('${a._key}')" title="Disposal/Sale"><i class="ti ti-trash"></i></button>`:""}
+        ${xfr?`<span class="badge bt" style="margin-left:3px;font-size:10px">Xfr</span>`:""}
+      </td>
+    </tr>`;}).join(""):`<tr><td colspan="9"><div class="es"><i class="ti ti-database-off"></i>No assets found</div></td></tr>`;
+}
+function togAllAssets(cb){document.querySelectorAll(".a-cb").forEach(el=>{el.checked=cb.checked;if(cb.checked)selAssets.add(el.value);else selAssets.delete(el.value);});updAssetSel();}
+function updAssetSel(){selAssets.clear();document.querySelectorAll(".a-cb:checked").forEach(el=>selAssets.add(el.value));const bar=document.getElementById("bulk-asset-bar");bar.classList.toggle("show",selAssets.size>0);document.getElementById("bulk-asset-count").textContent=`${selAssets.size} selected`;}
+function clearAssetSel(){selAssets.clear();document.querySelectorAll(".a-cb").forEach(el=>el.checked=false);document.getElementById("bulk-asset-bar").classList.remove("show");}
+async function bulkDeleteAssets(){
+  if(!selAssets.size)return;
+  if(!confirm(`Delete ${selAssets.size} selected asset(s)? This cannot be undone.`))return;
+  showLoader("Deleting...");
+  for(const key of selAssets){
+    const a=ASSETS[key];
+    if(a)await addAudit(a.code||"?","Asset deleted (bulk)",a.state||"",CU.loginId);
+    await dbRemove(`assets/${key}`);
+  }
+  hideLoader();clearAssetSel();
+}
+
+function viewAsset(key){
+  const a=ASSETS[key];if(!a)return;
+  const xfrArr=getArr(TRANSFERS);
+  const xfr=xfrArr.find(t=>t.assetCode===a.code&&!["completed","rejected"].includes(t.status));
+  document.getElementById("mo-title").textContent="Asset details";
+  document.getElementById("mo-body").innerHTML=`
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">${catB(a.cat)} ${sB(a.status)} ${cB(a.condition)}</div>
+    ${xfr?`<div class="alert a-amber"><i class="ti ti-transfer"></i><div><b>Transfer in progress</b><br>Destination: <b>${xfr.toDistrict}</b>, ${xfr.toState}<br><small style="display:block;margin-top:2px">${XFR_STATUS[xfr.status]?.label||xfr.status}</small></div></div>`:""}
+    ${[["Code",`<span class="cp">${a.code}</span>`],["Name",a.name],["Category",`${catB(a.cat)} <span style="color:var(--text2);font-size:12px;margin-left:4px">${a.subcat||""}</span>`],["State",a.state],["District",a.district],["Location",a.location||"—"],["Make / Model",`${a.make||"—"} ${a.model||""}`],["Serial No.",a.serialNo||"—"],["Year",a.year||"—"],["Value",fmtINR(a.value)],["Notes",a.note||"—"]].map(([k,v])=>`<div class="dr"><div class="dk">${k}</div><div class="dv">${v}</div></div>`).join("")}
+    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--border)">
+      <button class="btn btn-primary btn-sm" onclick="openEditAsset('${key}')"><i class="ti ti-edit"></i> Edit</button>
+      ${a.status==="Active"&&!xfr?`<button class="btn btn-sm" style="color:var(--teal);border-color:var(--teal)" onclick="openXfrInit('${key}')"><i class="ti ti-transfer"></i> Transfer</button>`:""}
+      ${(a.status==="Active"||a.status==="Under Maintenance"||a.status==="Condemned"||a.condition==="Damaged/Non-working")?`<button class="btn btn-sm" style="color:#9333ea;border-color:#d8b4fe" onclick="openDispInit('${key}')"><i class="ti ti-trash"></i> Raise disposal / sale</button>`:""}
+      ${CU.role==="admin"?`<button class="btn btn-danger btn-sm" onclick="deleteAsset('${key}')"><i class="ti ti-trash"></i> Delete</button>`:""}
+      <button class="btn btn-sm" onclick="cMo()">Close</button>
+    </div>`;oMo();
+}
+async function deleteAsset(key){
+  if(!confirm("Delete this asset permanently?"))return;
+  const a=ASSETS[key];
+  await addAudit(a?.code||"?","Asset deleted",a?.state||"",CU.loginId);
+  await dbRemove(`assets/${key}`);cMo();
+}
+function openEditAsset(key){
+  const a=ASSETS[key];if(!a)return;
+  document.getElementById("mo-title").textContent="Edit asset";
+  document.getElementById("mo-body").innerHTML=`
+    <div class="alert a-blue"><i class="ti ti-id"></i><span>Code: <b>${a.code}</b></span></div>
+    <div class="g2">
+      <div class="fg"><label>NAME</label><input id="ea-n" value="${a.name||""}"></div>
+      <div class="fg"><label>SUB-CATEGORY</label><select id="ea-sc">${(SUBCATS[a.cat]||[]).map(s=>`<option${s===a.subcat?" selected":""}>${s}</option>`).join("")}</select></div>
+      <div class="fg"><label>LOCATION</label><input id="ea-l" value="${a.location||""}"></div>
+      <div class="fg"><label>MAKE</label><input id="ea-mk" value="${a.make||""}"></div>
+      <div class="fg"><label>MODEL</label><input id="ea-md" value="${a.model||""}"></div>
+      <div class="fg"><label>SERIAL NO.</label><input id="ea-s" value="${a.serialNo||""}"></div>
+      <div class="fg"><label>VALUE (₹)</label><input id="ea-v" type="number" value="${a.value||0}"></div>
+      <div class="fg"><label>CONDITION</label><select id="ea-c">${CONDS.map(c=>`<option${a.condition===c?" selected":""}>${c}</option>`).join("")}</select></div>
+      <div class="fg sp2"><label>STATUS</label><select id="ea-st" style="width:100%">${STATS.map(s=>`<option${a.status===s?" selected":""}>${s}</option>`).join("")}</select></div>
+      <div class="fg sp2"><label>NOTES</label><textarea id="ea-nt" rows="2" style="resize:vertical">${a.note||""}</textarea></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+      <button class="btn btn-primary" onclick="updAsset('${key}')"><i class="ti ti-check"></i> Save changes</button>
+      <button class="btn" onclick="viewAsset('${key}')">Back</button>
+    </div>`;
+}
+async function updAsset(key){
+  const a=ASSETS[key];if(!a)return;
+  const os=a.status,oc=a.condition;
+  const updates={
+    name:document.getElementById("ea-n").value||a.name,
+    subcat:document.getElementById("ea-sc")?.value||a.subcat||"",
+    location:document.getElementById("ea-l").value,
+    make:document.getElementById("ea-mk").value,
+    model:document.getElementById("ea-md").value,
+    serialNo:document.getElementById("ea-s").value,
+    value:parseInt(document.getElementById("ea-v").value)||a.value,
+    condition:document.getElementById("ea-c").value,
+    status:document.getElementById("ea-st").value,
+    note:document.getElementById("ea-nt").value
+  };
+  await dbUpdate(`assets/${key}`,updates);
+  if(os!==updates.status)await addAudit(a.code,`Status → ${updates.status}`,a.state,CU.loginId);
+  if(oc!==updates.condition)await addAudit(a.code,`Condition → ${updates.condition}`,a.state,CU.loginId);
+  cMo();
+}
+
+// ═══════════════════════════════════════════════
+// ADD ASSET
+// ═══════════════════════════════════════════════
+function openAddAsset(){
+  const isDist=CU.role==="pc",initSt=isDist||CU.role==="state"?CU.state:"";
+  const yr=new Date().getFullYear();
+  document.getElementById("mo-title").textContent="Register new asset";
+  document.getElementById("mo-body").innerHTML=`
+    <div class="g2">
+      <div class="fg sp2"><label>ASSET NAME *</label><input id="fa-n" placeholder="e.g. ECG Machine"></div>
+      <div class="fg"><label>CATEGORY *</label><select id="fa-c" onchange="updFASub()"><option value="">Select...</option>${Object.entries(CL).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div>
+      <div class="fg"><label>SUB-CATEGORY *</label><select id="fa-sc"><option value="">Select category first...</option></select></div>
+      <div class="fg"><label>STATE *</label><select id="fa-st" onchange="updFAD()" ${isDist?"disabled":""}>
+        <option value="">Select state...</option>${Object.keys(SD).map(s=>`<option${s===initSt?" selected":""}>${s}</option>`).join("")}</select></div>
+      <div class="fg"><label>DISTRICT *</label><select id="fa-d" ${isDist?"disabled":""}>
+        <option value="">Select district...</option>${isDist?`<option selected>${CU.district}</option>`:initSt&&SD[initSt]?SD[initSt].dists.map(d=>`<option>${d}</option>`).join(""):""}</select></div>
+      <div class="fg"><label>LOCATION / WARD</label><input id="fa-l" placeholder="e.g. ICU, Admin Block"></div>
+      <div class="fg"><label>MAKE / BRAND</label><input id="fa-mk" placeholder="e.g. BPL Medical"></div>
+      <div class="fg"><label>MODEL</label><input id="fa-md"></div>
+      <div class="fg"><label>SERIAL NUMBER</label><input id="fa-s"></div>
+      <div class="fg"><label>YEAR</label><input id="fa-y" type="number" value="${yr}" min="2000" max="${yr}"></div>
+      <div class="fg"><label>VALUE (₹)</label><input id="fa-v" type="number" value="0" min="0"></div>
+      <div class="fg"><label>CONDITION</label><select id="fa-co">${CONDS.map(c=>`<option>${c}</option>`).join("")}</select></div>
+      <div class="fg"><label>STATUS</label><select id="fa-stt"><option>Active</option><option>Under Maintenance</option><option>In Transit</option></select></div>
+      <div class="fg sp2"><label>NOTES</label><textarea id="fa-nt" rows="2" style="resize:vertical"></textarea></div>
+    </div>
+    <div class="alert a-blue" style="margin-top:4px"><i class="ti ti-info-circle"></i><span>Code auto-generated: <b>[STATE]-[DIST]-[CAT]-[YEAR]-[SEQ]</b></span></div>
+    <div style="display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+      <button class="btn btn-primary" onclick="saveAsset()"><i class="ti ti-check"></i> Register asset</button>
+      <button class="btn" onclick="cMo()">Cancel</button>
+    </div>`;
+  if(initSt&&!isDist)setTimeout(()=>{document.getElementById("fa-st").value=initSt;updFAD();},10);
+  oMo();
+}
+function updFASub(){const c=document.getElementById("fa-c")?.value,dd=document.getElementById("fa-sc");if(dd)dd.innerHTML=c&&SUBCATS[c]?SUBCATS[c].map(s=>`<option>${s}</option>`).join(""):'<option value="">Select category first...</option>';}
+function updFAD(){const st=document.getElementById("fa-st")?.value,dd=document.getElementById("fa-d");if(dd)dd.innerHTML='<option value="">Select district...</option>'+(st&&SD[st]?SD[st].dists.map(d=>`<option>${d}</option>`).join(""):"");}
+async function saveAsset(){
+  const n=document.getElementById("fa-n").value.trim(),c=document.getElementById("fa-c").value;
+  const st=document.getElementById("fa-st").value,d=document.getElementById("fa-d").value;
+  if(!n||!c||!st||!d){alert("Please fill in name, category, state and district.");return;}
+  const yr=parseInt(document.getElementById("fa-y").value)||new Date().getFullYear();
+  const code=gCode(c,st,d,yr);
+  showLoader("Saving asset...");
+  const newAsset={code,name:n,cat:c,subcat:document.getElementById("fa-sc")?.value||"",state:st,district:d,location:document.getElementById("fa-l").value,make:document.getElementById("fa-mk").value,model:document.getElementById("fa-md").value,serialNo:document.getElementById("fa-s").value,year:yr,value:parseInt(document.getElementById("fa-v").value)||0,condition:document.getElementById("fa-co").value,status:document.getElementById("fa-stt").value,note:document.getElementById("fa-nt").value,createdBy:CU.loginId,createdAt:nowTs()};
+  await dbPush("assets",newAsset);
+  await addAudit(code,"Asset registered",st,CU.loginId);
+  hideLoader();cMo();alert(`✅ Asset registered!\nCode: ${code}`);
+}
+
+// ═══════════════════════════════════════════════
+// TRANSFER SYSTEM — FULLY IMPLEMENTED
+// ═══════════════════════════════════════════════
+function myPXfr(){
+  const arr=getArr(TRANSFERS);
+  return arr.filter(t=>{
+    if(["completed","rejected"].includes(t.status))return false;
+    // Step 1: Source PC/state needs to confirm dispatch
+    if(t.status==="pending_loc1"){
+      if(CU.role==="admin")return true; // admin can always act
+      if(CU.role==="pc"&&CU.district===t.fromDistrict&&CU.state===t.fromState)return true;
+      if(CU.role==="state"&&CU.state===t.fromState)return true;
+    }
+    // Step 2: Destination PC/state needs to confirm receipt
+    if(t.status==="dispatched"){
+      if(CU.role==="admin")return true;
+      if(CU.role==="pc"&&CU.district===t.toDistrict&&CU.state===t.toState)return true;
+      if(CU.role==="state"&&CU.state===t.toState)return true;
+    }
+    // Step 3: Admin final approval
+    if(t.status==="received"&&CU.role==="admin")return true;
+    return false;
+  });
+}
+function sXfr(){
+  const arr=getArr(TRANSFERS);
+  if(CU.role==="admin")return arr;
+  if(CU.role==="state")return arr.filter(t=>t.fromState===CU.state||t.toState===CU.state);
+  return arr.filter(t=>(t.fromDistrict===CU.district&&t.fromState===CU.state)||(t.toDistrict===CU.district&&t.toState===CU.state));
+}
+
+function openXfrInit(assetKey){
+  const a=ASSETS[assetKey];if(!a)return;
+  const xfrArr=getArr(TRANSFERS);
+  if(xfrArr.find(t=>t.assetCode===a.code&&!["completed","rejected"].includes(t.status))){alert("This asset already has an active transfer in progress.");return;}
+  let opts='';Object.entries(SD).forEach(([s,sd])=>sd.dists.forEach(d=>{if(!(d===a.district&&s===a.state))opts+=`<option value="${s}|||${d}">${d} — ${s}</option>`;}));
+  document.getElementById("mo-title").textContent="Initiate asset transfer";
+  document.getElementById("mo-body").innerHTML=`
+    <div class="alert a-blue"><i class="ti ti-transfer"></i><div><b>Transferring: ${a.name}</b><br><span class="cp">${a.code}</span><br><small style="display:block;margin-top:2px"><b>From:</b> ${a.location||a.district}, ${a.district}, ${a.state}</small></div></div>
+    <div class="xfr-flow" style="margin-bottom:18px">
+      <div class="xfr-step current"><span class="si"><i class="ti ti-pencil"></i></span>1. Initiate request</div>
+      <div class="xfr-step"><span class="si"><i class="ti ti-truck"></i></span>2. Source confirms dispatch</div>
+      <div class="xfr-step"><span class="si"><i class="ti ti-package-import"></i></span>3. Destination confirms receipt</div>
+      <div class="xfr-step"><span class="si"><i class="ti ti-shield-check"></i></span>4. Admin final approval</div>
+    </div>
+    <div class="fg"><label>DESTINATION LOCATION (DISTRICT) *</label>
+      <select id="xd" style="width:100%"><option value="">Select destination...</option>${opts}</select></div>
+    <div class="fg"><label>REASON FOR TRANSFER *</label>
+      <textarea id="xr" rows="3" placeholder="e.g. Equipment urgently needed at destination facility due to..."></textarea></div>
+    <div class="fg"><label>EXPECTED DISPATCH DATE</label><input id="xe" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+      <button class="btn btn-primary" onclick="submitXfr('${assetKey}')"><i class="ti ti-send"></i> Submit transfer request</button>
+      <button class="btn" onclick="cMo()">Cancel</button>
+    </div>`;oMo();
+}
+
+async function submitXfr(assetKey){
+  const a=ASSETS[assetKey];if(!a)return;
+  const dest=document.getElementById("xd").value,reason=document.getElementById("xr").value.trim();
+  if(!dest||!reason){alert("Please select a destination and provide a reason.");return;}
+  const[toState,toDistrict]=dest.split("|||");
+  showLoader("Submitting transfer request...");
+  const xfr={assetCode:a.code,assetName:a.name,assetCat:a.cat,fromState:a.state,fromDistrict:a.district,fromLocation:a.location||"",toState,toDistrict,reason,expectedDate:document.getElementById("xe").value,status:"pending_loc1",initiatedBy:CU.loginId,initiatedByName:CU.name,initiatedAt:nowTs(),dispatchedBy:"",dispatchedAt:"",receivedBy:"",receivedAt:"",receivedNote:"",approvedBy:"",approvedAt:""};
+  await dbPush("transfers",xfr);
+  await addAudit(a.code,`Transfer initiated to ${toDistrict}, ${toState}`,a.state,CU.loginId);
+  hideLoader();cMo();
+  alert("✅ Transfer request submitted!\n\nNext step: The source district officer (or admin) must confirm dispatch.");
+  navTo("transfers");
+}
+
+function rXfr(){
+  const pending=myPXfr().sort((a,b)=>a.initiatedAt>b.initiatedAt?-1:1);
+  const all=sXfr().sort((a,b)=>a.initiatedAt>b.initiatedAt?-1:1);
+  document.getElementById("xfr-main-content").innerHTML=`
+    <div style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <h2 style="font-size:15px;font-weight:600;flex:1">Asset transfers</h2>
+      <span class="badge ${pending.length?"ba":"bg"}">${pending.length} awaiting action</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:10px;padding:8px 14px;background:var(--amber-bg);border:1px solid #fcd34d;border-radius:var(--rs);color:var(--amber)"><i class="ti ti-clock"></i> Awaiting my action (${pending.length})</div>
+        <div id="xfr-my">${pending.length?pending.map(t=>xCard(t,true)).join(""):`<div class="es" style="padding:24px"><i class="ti ti-circle-check" style="color:var(--green)"></i><p>No transfers waiting for your action</p></div>`}</div>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:10px;padding:8px 14px;background:var(--blue-bg);border:1px solid var(--blue-light);border-radius:var(--rs);color:var(--blue)"><i class="ti ti-list-check"></i> All transfers (${all.length})</div>
+        <div id="xfr-all" style="max-height:600px;overflow-y:auto">${all.length?all.map(t=>xCard(t,false)).join(""):`<div class="es" style="padding:24px"><i class="ti ti-transfer-off"></i><p>No transfers found</p></div>`}</div>
+      </div>
+    </div>`;
+  updXB();
+}
+
+function xCard(t,showAct){
+  const steps=["Initiated","Dispatched","Received","Approved"];
+  const si=["pending_loc1","dispatched","received","completed"].indexOf(t.status);
+  const rejected=t.status==="rejected";
+  const prog=!rejected?`
+    <div style="display:flex;gap:2px;margin:8px 0">${steps.map((_,i)=>`<div style="flex:1;height:4px;border-radius:4px;background:${i<=si?"#1d4ed8":"var(--border2)"}"></div>`).join("")}</div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:8px">${steps.map(s=>`<span>${s}</span>`).join("")}</div>`:"";
+  // Determine what actions current user can take
+  let btns="";
+  if(showAct){
+    if(t.status==="pending_loc1"){
+      const canDispatch=CU.role==="admin"||(CU.role==="pc"&&CU.district===t.fromDistrict&&CU.state===t.fromState)||(CU.role==="state"&&CU.state===t.fromState);
+      if(canDispatch)btns=`<button class="btn btn-success btn-sm" onclick="xDispatch('${t._key}')"><i class="ti ti-truck"></i> Confirm dispatch</button><button class="btn btn-danger btn-sm" style="margin-left:6px" onclick="xReject('${t._key}')"><i class="ti ti-x"></i> Reject</button>`;
+    } else if(t.status==="dispatched"){
+      const canReceive=CU.role==="admin"||(CU.role==="pc"&&CU.district===t.toDistrict&&CU.state===t.toState)||(CU.role==="state"&&CU.state===t.toState);
+      if(canReceive)btns=`<button class="btn btn-success btn-sm" onclick="xReceive('${t._key}')"><i class="ti ti-package-import"></i> Confirm receipt</button>`;
+    } else if(t.status==="received"&&CU.role==="admin"){
+      btns=`<button class="btn btn-primary btn-sm" onclick="xApprove('${t._key}')"><i class="ti ti-shield-check"></i> Final approve & complete</button><button class="btn btn-danger btn-sm" style="margin-left:6px" onclick="xReject('${t._key}')"><i class="ti ti-x"></i> Reject</button>`;
+    }
+  }
+  const statusInfo=XFR_STATUS[t.status]||{label:t.status,badge:"bx"};
+  return`<div class="xfr-card${showAct&&btns?" urgent":""}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;gap:8px">
+      <div style="min-width:0"><span class="cp">${t.assetCode}</span><span style="font-size:13px;font-weight:600;margin-left:6px">${t.assetName}</span>${catB(t.assetCat)}</div>
+      <span class="badge ${statusInfo.badge}" style="flex-shrink:0;font-size:10px">${t.status==="pending_loc1"?"Pending dispatch":t.status==="dispatched"?"In Transit":t.status==="received"?"Awaiting Admin":t.status==="completed"?"✅ Done":"❌ Rejected"}</span>
+    </div>
+    ${prog}
+    <div style="font-size:12px;color:var(--text2);margin-bottom:4px"><i class="ti ti-map-pin" style="font-size:12px"></i> <b>${t.fromDistrict}</b> (${t.fromState}) &nbsp;→&nbsp; <b>${t.toDistrict}</b> (${t.toState})</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:${btns?"10px":"0"}">
+      <i class="ti ti-calendar" style="font-size:11px"></i> ${t.initiatedAt} &nbsp;|&nbsp; <i class="ti ti-user" style="font-size:11px"></i> ${t.initiatedByName||t.initiatedBy}
+      ${t.reason?`<br><i class="ti ti-notes" style="font-size:11px"></i> <i>${t.reason.slice(0,100)}${t.reason.length>100?"…":""}</i>`:""}
+      ${t.status==="dispatched"?`<br><span class="badge bt" style="margin-top:4px;font-size:10px"><i class="ti ti-truck" style="font-size:11px"></i> Asset is currently In Transit</span>`:""}
+      ${t.receivedNote?`<br><i class="ti ti-package-import" style="font-size:11px"></i> <b>Receipt note:</b> ${t.receivedNote}`:""}
+      ${t.status==="received"?`<br><span class="badge bo" style="margin-top:4px;font-size:10px"><i class="ti ti-shield-check" style="font-size:11px"></i> Waiting for Admin to give final approval</span>`:""}
+      ${t.status==="completed"?`<br><span class="badge bg" style="margin-top:4px;font-size:10px">Transfer completed on ${t.approvedAt} by ${t.approvedBy}</span>`:""}
+    </div>
+    ${btns?`<div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border)">${btns}</div>`:""}
+  </div>`;
+}
+
+async function xDispatch(xKey){
+  const t=TRANSFERS[xKey];if(!t)return;
+  if(!confirm(`Confirm dispatch of "${t.assetName}" to ${t.toDistrict}?\n\nThe asset will be marked "In Transit" until the destination confirms receipt.`))return;
+  showLoader("Confirming dispatch...");
+  await dbUpdate(`transfers/${xKey}`,{status:"dispatched",dispatchedBy:CU.loginId,dispatchedAt:nowTs()});
+  // Update asset status to In Transit
+  const assetArr=getArr(ASSETS);const a=assetArr.find(x=>x.code===t.assetCode);
+  if(a)await dbUpdate(`assets/${a._key}`,{status:"In Transit"});
+  await addAudit(t.assetCode,`Dispatched to ${t.toDistrict}, ${t.toState} — now In Transit`,t.fromState,CU.loginId);
+  hideLoader();
+  alert(`✅ Dispatch confirmed!\n\n"${t.assetName}" is now marked In Transit.\n\nNext step: ${t.toDistrict} project coordinator must confirm receipt.`);
+}
+
+async function xReceive(xKey){
+  const t=TRANSFERS[xKey];if(!t)return;
+  const note=prompt(`Confirm receipt of "${t.assetName}" at ${t.toDistrict}.\n\nEnter a receipt note (condition on arrival, any remarks):`, "Received in good condition.");
+  if(note===null)return;
+  showLoader("Confirming receipt...");
+  await dbUpdate(`transfers/${xKey}`,{status:"received",receivedBy:CU.loginId,receivedByName:CU.name,receivedAt:nowTs(),receivedNote:note});
+  await addAudit(t.assetCode,`Receipt confirmed at ${t.toDistrict} — awaiting Admin final approval`,t.toState,CU.loginId);
+  hideLoader();
+  alert(`✅ Receipt confirmed!\n\nNote saved: "${note}"\n\nNext step: The National Admin must give final approval to complete the transfer.`);
+}
+
+async function xApprove(xKey){
+  const t=TRANSFERS[xKey];if(!t)return;
+  if(!confirm(`FINAL APPROVAL\n\nTransfer "${t.assetName}" permanently to:\n${t.toDistrict}, ${t.toState}\n\nThis will update the asset's location in the registry. Proceed?`))return;
+  showLoader("Completing transfer...");
+  await dbUpdate(`transfers/${xKey}`,{status:"completed",approvedBy:CU.loginId,approvedAt:nowTs()});
+  // Move asset to new location
+  const assetArr=getArr(ASSETS);const a=assetArr.find(x=>x.code===t.assetCode);
+  if(a){
+    await dbUpdate(`assets/${a._key}`,{state:t.toState,district:t.toDistrict,location:`Transferred from ${t.fromDistrict}`,status:"Active"});
+  }
+  await addAudit(t.assetCode,`Transfer COMPLETED — asset moved to ${t.toDistrict}, ${t.toState}`,t.toState,CU.loginId);
+  hideLoader();
+  alert(`✅ Transfer approved and completed!\n\n"${t.assetName}" is now permanently assigned to ${t.toDistrict}, ${t.toState}.\n\nThe asset registry has been updated.`);
+}
+
+async function xReject(xKey){
+  const t=TRANSFERS[xKey];if(!t)return;
+  const reason=prompt("Reason for rejection:");if(reason===null)return;
+  if(!reason.trim()){alert("Please provide a reason.");return;}
+  showLoader("Rejecting...");
+  await dbUpdate(`transfers/${xKey}`,{status:"rejected",rejectedBy:CU.loginId,rejectedAt:nowTs(),rejectionReason:reason});
+  // Restore asset status to Active if it was In Transit
+  const assetArr=getArr(ASSETS);const a=assetArr.find(x=>x.code===t.assetCode);
+  if(a&&a.status==="In Transit")await dbUpdate(`assets/${a._key}`,{status:"Active"});
+  await addAudit(t.assetCode,`Transfer rejected by ${CU.loginId}: ${reason}`,t.fromState,CU.loginId);
+  hideLoader();alert("Transfer rejected. Asset status has been restored to Active.");
+}
+
+// ═══════════════════════════════════════════════
+// USERS
+// ═══════════════════════════════════════════════
+function rUsers(){
+  const arr=getArr(USERS),isAdmin=CU.role==="admin";
+  document.getElementById("user-sel-hdr").innerHTML=isAdmin?`<input type="checkbox" id="sel-all-u" onclick="togAllUsers(this)">`:"";
+  document.getElementById("user-rows").innerHTML=arr.map(u=>`<tr>
+    <td>${isAdmin&&u.loginId!==CU.loginId?`<input type="checkbox" class="u-cb" value="${u._key}" onchange="updUserSel()">`:""}</td>
+    <td><span class="cp">${u.loginId}</span></td><td>${u.name}</td><td>${roleB(u.role)}</td>
+    <td>${u.state||"<span style='color:var(--text3)'>National</span>"}</td>
+    <td>${u.district||"<span style='color:var(--text3)'>—</span>"}</td>
+    <td><span class="badge ${u.active?"bg":"br"}">${u.active?"Active":"Disabled"}</span></td>
+    <td><button class="btn btn-sm" onclick="openEditUser('${u._key}')"><i class="ti ti-edit"></i></button></td>
+  </tr>`).join("");
+}
+function togAllUsers(cb){document.querySelectorAll(".u-cb").forEach(el=>{el.checked=cb.checked;if(cb.checked)selUsers.add(el.value);else selUsers.delete(el.value);});updUserSel();}
+function updUserSel(){selUsers.clear();document.querySelectorAll(".u-cb:checked").forEach(el=>selUsers.add(el.value));const bar=document.getElementById("bulk-user-bar");bar.classList.toggle("show",selUsers.size>0);document.getElementById("bulk-user-count").textContent=`${selUsers.size} selected`;}
+function clearUserSel(){selUsers.clear();document.querySelectorAll(".u-cb").forEach(el=>el.checked=false);document.getElementById("bulk-user-bar").classList.remove("show");}
+async function bulkDeleteUsers(){
+  if(!selUsers.size)return;
+  if(!confirm(`Delete ${selUsers.size} user(s)? This cannot be undone.`))return;
+  showLoader("Deleting users...");
+  for(const key of selUsers)await dbRemove(`users/${key}`);
+  hideLoader();clearUserSel();
+}
+function openAddUser(){
+  const fs=Object.keys(SD)[0];
+  document.getElementById("mo-title").textContent="Create new user";
+  document.getElementById("mo-body").innerHTML=`
+    <div class="g2">
+      <div class="fg"><label>FULL NAME *</label><input id="nu-n"></div>
+      <div class="fg"><label>LOGIN ID *</label><input id="nu-l" placeholder="e.g. rj.kota"></div>
+      <div class="fg"><label>EMAIL</label><input id="nu-e" type="email"></div>
+      <div class="fg"><label>PHONE</label><input id="nu-ph"></div>
+      <div class="fg"><label>PASSWORD *</label><input id="nu-p" type="password" oninput="chkPw(this,'nu-ps')"><div class="pws" id="nu-ps"></div></div>
+      <div class="fg"><label>ROLE *</label><select id="nu-r" onchange="updNUF()"><option value="pc">Project Coordinator</option><option value="state">State Coordinator</option></select></div>
+      <div class="fg"><label>STATE *</label><select id="nu-st" onchange="updNUD()">${Object.keys(SD).map(s=>`<option>${s}</option>`).join("")}</select></div>
+      <div class="fg" id="nu-dg"><label>DISTRICT *</label><select id="nu-d">${SD[fs].dists.map(d=>`<option>${d}</option>`).join("")}</select></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+      <button class="btn btn-primary" onclick="createUser()"><i class="ti ti-check"></i> Create user</button>
+      <button class="btn" onclick="cMo()">Cancel</button>
+    </div>`;oMo();
+}
+function updNUF(){document.getElementById("nu-dg").style.display=document.getElementById("nu-r").value==="state"?"none":"";}
+function updNUD(){const st=document.getElementById("nu-st").value,dd=document.getElementById("nu-d");if(dd&&SD[st])dd.innerHTML=SD[st].dists.map(d=>`<option>${d}</option>`).join("");}
+function chkPw(inp,oid){
+  const v=inp.value,el=document.getElementById(oid);if(!v){el.textContent="";return;}
+  let s=0;if(v.length>=8)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
+  el.textContent=["","Weak","Fair","Strong","Very strong"][s];el.style.color=["","#b91c1c","#b45309","#15803d","#1d4ed8"][s];
+}
+async function createUser(){
+  const n=document.getElementById("nu-n").value.trim(),lid=document.getElementById("nu-l").value.trim().toLowerCase(),pw=document.getElementById("nu-p").value;
+  const role=document.getElementById("nu-r").value,state=document.getElementById("nu-st").value;
+  const district=role==="pc"?document.getElementById("nu-d").value:"";
+  if(!n||!lid||!pw){alert("Fill in name, login ID and password.");return;}
+  if(pw.length<8){alert("Password must be at least 8 characters.");return;}
+  const existing=getArr(USERS).find(u=>u.loginId===lid);
+  if(existing){alert("Login ID already exists. Please choose another.");return;}
+  showLoader("Creating user...");
+  await dbPush("users",{loginId:lid,name:n,role,state,district,password:pw,active:true,email:document.getElementById("nu-e").value,phone:document.getElementById("nu-ph").value});
+  hideLoader();cMo();alert(`✅ User created!\nLogin ID: ${lid}`);
+}
+function openEditUser(key){
+  const u=USERS[key];if(!u)return;
+  document.getElementById("mo-title").textContent="Edit user";
+  document.getElementById("mo-body").innerHTML=`
+    <div class="alert a-blue"><i class="ti ti-id"></i><span>Login: <b>${u.loginId}</b> | ${roleB(u.role)} | ${u.state||"National"}${u.district?` / ${u.district}`:""}</span></div>
+    <div class="g2">
+      <div class="fg"><label>FULL NAME</label><input id="eu-n" value="${u.name||""}"></div>
+      <div class="fg"><label>EMAIL</label><input id="eu-e" value="${u.email||""}"></div>
+      <div class="fg"><label>PHONE</label><input id="eu-ph" value="${u.phone||""}"></div>
+      <div class="fg"><label>NEW PASSWORD</label><input id="eu-p" type="password" placeholder="Leave blank to keep" oninput="chkPw(this,'eu-ps')"><div class="pws" id="eu-ps"></div></div>
+      <div class="fg sp2"><label>STATUS</label><select id="eu-a" style="width:100%"><option value="1"${u.active?" selected":""}>Active</option><option value="0"${!u.active?" selected":""}>Disabled</option></select></div>
+    </div>
+    ${CU.role==="admin"&&u.loginId!==CU.loginId?`<div style="margin-top:4px"><button class="btn btn-danger btn-sm" onclick="delUser('${key}')"><i class="ti ti-trash"></i> Delete user</button></div>`:""}
+    <div style="display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+      <button class="btn btn-primary" onclick="saveEU('${key}')"><i class="ti ti-check"></i> Save</button>
+      <button class="btn" onclick="cMo()">Cancel</button>
+    </div>`;oMo();
+}
+async function saveEU(key){
+  const u=USERS[key];if(!u)return;
+  const updates={name:document.getElementById("eu-n").value||u.name,email:document.getElementById("eu-e").value,phone:document.getElementById("eu-ph").value,active:document.getElementById("eu-a").value==="1"};
+  const npw=document.getElementById("eu-p").value;
+  if(npw){if(npw.length<8){alert("Min 8 chars.");return;}updates.password=npw;}
+  showLoader("Saving...");await dbUpdate(`users/${key}`,updates);hideLoader();cMo();
+}
+async function delUser(key){
+  if(!confirm("Delete this user permanently?"))return;
+  showLoader("Deleting...");await dbRemove(`users/${key}`);hideLoader();cMo();
+}
+
+// ═══════════════════════════════════════════════
+// STATES, REPORTS, AUDIT, PROFILE
+// ═══════════════════════════════════════════════
+function rStates(){
+  const allAssets=getArr(ASSETS);
+  document.getElementById("state-grid").innerHTML=Object.entries(SD).map(([s,sd])=>{
+    const sa=allAssets.filter(a=>a.state===s);
+    const usersArr=getArr(USERS);
+    return`<div class="sc" onclick="fToState('${s}')">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <div style="width:32px;height:32px;background:var(--blue-bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--blue)">${sd.code}</div>
+        <div><p style="font-weight:600;font-size:13px">${s}</p><p style="font-size:11px;color:var(--text2)">${sd.dists.length} districts</p></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="badge bb">${sa.length} assets</span>
+        <span class="badge bg">${sa.filter(a=>a.status==="Active").length} active</span>
+        ${sa.filter(a=>a.status==="In Transit").length?`<span class="badge bt">${sa.filter(a=>a.status==="In Transit").length} transit</span>`:""}
+        <span class="badge bx">${usersArr.filter(u=>u.state===s).length} users</span>
+        <span class="badge ba">${fmtINR(sa.reduce((t,a)=>t+(a.value||0),0))}</span>
+      </div>
+    </div>`;
+  }).join("");
+}
+function fToState(s){document.getElementById("gstate").value=s;navTo("assets");}
+
+function buildRptFilters(){
+  const rs=document.getElementById("rpt-state"),rd=document.getElementById("rpt-dist"),rc=document.getElementById("rpt-cat"),rst=document.getElementById("rpt-st"),ry=document.getElementById("rpt-yr");
+  if(!rs)return;
+  const stList=CU.role==="state"?[CU.state]:Object.keys(SD);
+  rs.innerHTML='<option value="">All states</option>'+stList.map(s=>`<option>${s}</option>`).join("");
+  if(CU.role==="pc"){rs.value=CU.state;rs.disabled=true;}
+  let dOpts='<option value="">All districts</option>';
+  if(CU.role==="state")SD[CU.state]?.dists.forEach(d=>{dOpts+=`<option>${d}</option>`;});
+  else if(CU.role==="pc"){dOpts+=`<option selected>${CU.district}</option>`;rd.disabled=true;}
+  else Object.values(SD).forEach(s=>s.dists.forEach(d=>{dOpts+=`<option>${d}</option>`;}));
+  rd.innerHTML=dOpts;
+  rc.innerHTML='<option value="">All categories</option>'+Object.entries(CL).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+  rst.innerHTML='<option value="">All status</option>'+STATS.map(s=>`<option>${s}</option>`).join("");
+  const allAssets=getArr(ASSETS);
+  const yrs=[...new Set(allAssets.map(a=>a.year))].filter(Boolean).sort((a,b)=>b-a);
+  ry.innerHTML='<option value="">All years</option>'+yrs.map(y=>`<option>${y}</option>`).join("");
+}
+
+function getRptFiltered(){
+  let b=getArr(ASSETS);
+  if(CU.role==="state")b=b.filter(a=>a.state===CU.state);
+  if(CU.role==="pc")b=b.filter(a=>a.district===CU.district);
+  const rs=document.getElementById("rpt-state")?.value,rd=document.getElementById("rpt-dist")?.value;
+  const rc=document.getElementById("rpt-cat")?.value,rst=document.getElementById("rpt-st")?.value,ry=document.getElementById("rpt-yr")?.value;
+  if(rs)b=b.filter(a=>a.state===rs);
+  if(rd)b=b.filter(a=>a.district===rd);
+  if(rc)b=b.filter(a=>a.cat===rc);
+  if(rst)b=b.filter(a=>a.status===rst);
+  if(ry)b=b.filter(a=>a.year===parseInt(ry));
+  return b;
+}
+function resetRptFilters(){["rpt-state","rpt-dist","rpt-cat","rpt-st","rpt-yr"].forEach(id=>{const el=document.getElementById(id);if(el&&!el.disabled)el.value="";});renderReports();}
+
+function renderReports(){
+  buildRptFilters();
+  const list=getRptFiltered();
+  const total=list.length;
+  const totalVal=list.reduce((s,a)=>s+(a.value||0),0);
+  const byCat={},bySt={},byState={},byDist={},byYear={};
+  list.forEach(a=>{byCat[a.cat]=(byCat[a.cat]||0)+1;bySt[a.status]=(bySt[a.status]||0)+1;byState[a.state]=(byState[a.state]||0)+1;byDist[a.district]=(byDist[a.district]||0)+1;byYear[a.year]=(byYear[a.year]||0)+1;});
+  document.getElementById("rpt-content").innerHTML=`
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px">
+    <div class="stat-box" style="background:#eff6ff;border:1px solid #93c5fd"><div class="sv" style="color:#1d4ed8">${total}</div><div class="sl" style="color:#1d4ed8">Total assets</div></div>
+    <div class="stat-box" style="background:#f0fdf4;border:1px solid #86efac"><div class="sv" style="color:#15803d">${bySt.Active||0}</div><div class="sl" style="color:#15803d">Active</div></div>
+    <div class="stat-box" style="background:#fffbeb;border:1px solid #fcd34d"><div class="sv" style="color:#b45309">${bySt["Under Maintenance"]||0}</div><div class="sl" style="color:#b45309">Under Maintenance</div></div>
+    <div class="stat-box" style="background:#fef2f2;border:1px solid #fca5a5"><div class="sv" style="color:#b91c1c">${bySt.Condemned||0}</div><div class="sl" style="color:#b91c1c">Condemned</div></div>
+    <div class="stat-box" style="background:#f0fdfa;border:1px solid #5eead4"><div class="sv" style="color:#0f766e">${bySt["In Transit"]||0}</div><div class="sl" style="color:#0f766e">In Transit</div></div>
+    <div class="stat-box" style="background:#f5f3ff;border:1px solid #c4b5fd"><div class="sv" style="color:#6d28d9;font-size:18px">${fmtINR(totalVal)}</div><div class="sl" style="color:#6d28d9">Total value</div></div>
+  </div>
+  <div class="rpt-section">
+    <h3><i class="ti ti-list-tree" style="color:var(--blue)"></i> Sub-category breakdown</h3>
+    ${Object.entries(CL).map(([k,lbl])=>{
+      const ca=list.filter(a=>a.cat===k);if(!ca.length)return"";
+      const subMap={};ca.forEach(a=>{const sc=a.subcat||"Other";subMap[sc]=(subMap[sc]||0)+1;});
+      return`<div style="margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <div style="width:10px;height:10px;border-radius:50%;background:${CS[k].c}"></div>
+          <b style="font-size:13px">${lbl}</b><span style="color:var(--text2);font-size:12px">(${ca.length} assets)</span>
+        </div>
+        <table class="rpt-table"><thead><tr><th>Sub-category</th><th style="width:60px">Total</th><th style="width:60px">Active</th><th style="width:80px">Maintenance</th><th style="width:70px">Condemned</th><th style="width:100px">Total value</th></tr></thead>
+        <tbody>${Object.entries(subMap).sort((a,b)=>b[1]-a[1]).map(([sc,cnt])=>{const sa=ca.filter(a=>(a.subcat||"Other")===sc);return`<tr><td>${sc}</td><td><b>${cnt}</b></td><td>${sa.filter(a=>a.status==="Active").length}</td><td>${sa.filter(a=>a.status==="Under Maintenance").length}</td><td>${sa.filter(a=>a.status==="Condemned").length}</td><td>${fmtINR(sa.reduce((t,a)=>t+(a.value||0),0))}</td></tr>`;}).join("")}</tbody></table>
+      </div>`;
+    }).join("")}
+  </div>
+  <div class="rpt-section">
+    <h3><i class="ti ti-box" style="color:var(--blue)"></i> Category-wise summary</h3>
+    <table class="rpt-table"><thead><tr><th>Category</th><th>Total</th><th>Active</th><th>Maint.</th><th>Condemned</th><th>In Transit</th><th>Total value</th></tr></thead>
+    <tbody>${Object.entries(CL).map(([k,lbl])=>{const ca=list.filter(a=>a.cat===k);const bst={};ca.forEach(a=>bst[a.status]=(bst[a.status]||0)+1);return`<tr><td><span style="display:inline-flex;align-items:center;gap:6px"><i class="ti ${CS[k].i}" style="color:${CS[k].c}"></i>${lbl}</span></td><td><b>${ca.length}</b></td><td>${bst.Active||0}</td><td>${bst["Under Maintenance"]||0}</td><td>${bst.Condemned||0}</td><td>${bst["In Transit"]||0}</td><td>${fmtINR(ca.reduce((t,a)=>t+(a.value||0),0))}</td></tr>`;}).join("")}</tbody>
+    <tfoot><tr><td><b>TOTAL</b></td><td><b>${total}</b></td><td><b>${bySt.Active||0}</b></td><td><b>${bySt["Under Maintenance"]||0}</b></td><td><b>${bySt.Condemned||0}</b></td><td><b>${bySt["In Transit"]||0}</b></td><td><b>${fmtINR(totalVal)}</b></td></tr></tfoot>
+    </table>
+  </div>
+  <div class="rpt-section">
+    <h3><i class="ti ti-map" style="color:var(--teal)"></i> State-wise summary</h3>
+    <table class="rpt-table"><thead><tr><th>State</th><th>Clinical</th><th>IT</th><th>Ambulance</th><th>Furniture</th><th>Office</th><th>Total</th><th>Active</th><th>Total value</th></tr></thead>
+    <tbody>${Object.keys(SD).map(s=>{const sa=list.filter(a=>a.state===s);if(!sa.length)return"";const c={};Object.keys(CL).forEach(k=>c[k]=sa.filter(a=>a.cat===k).length);return`<tr><td style="font-weight:600">${s}</td><td>${c.clinical}</td><td>${c.it}</td><td>${c.ambulance}</td><td>${c.furniture}</td><td>${c.office}</td><td><b>${sa.length}</b></td><td>${sa.filter(a=>a.status==="Active").length}</td><td>${fmtINR(sa.reduce((t,a)=>t+(a.value||0),0))}</td></tr>`;}).join("")}</tbody></table>
+  </div>
+  <div class="rpt-section">
+    <h3><i class="ti ti-building" style="color:var(--purple)"></i> District-wise summary</h3>
+    <table class="rpt-table"><thead><tr><th>District</th><th>State</th><th>Total</th><th>Active</th><th>Maint.</th><th>Condemned</th><th>Total value</th></tr></thead>
+    <tbody>${Object.entries(byDist).sort((a,b)=>b[1]-a[1]).map(([d,cnt])=>{const da=list.filter(a=>a.district===d);const val=da.reduce((t,a)=>t+(a.value||0),0);return`<tr><td style="font-weight:600">${d}</td><td>${da[0]?.state||""}</td><td><b>${cnt}</b></td><td>${da.filter(a=>a.status==="Active").length}</td><td>${da.filter(a=>a.status==="Under Maintenance").length}</td><td>${da.filter(a=>a.status==="Condemned").length}</td><td>${fmtINR(val)}</td></tr>`;}).join("")}</tbody></table>
+  </div>
+  <div class="rpt-section">
+    <h3><i class="ti ti-calendar" style="color:var(--amber)"></i> Year-wise procurement</h3>
+    <table class="rpt-table"><thead><tr><th>Year</th><th>Assets</th><th>Total value</th><th>Clinical</th><th>IT</th><th>Ambulance</th><th>Furniture</th><th>Office</th></tr></thead>
+    <tbody>${Object.entries(byYear).sort((a,b)=>b[0]-a[0]).map(([yr,cnt])=>{const ya=list.filter(a=>a.year===parseInt(yr));const c={};Object.keys(CL).forEach(k=>c[k]=ya.filter(a=>a.cat===k).length);return`<tr><td style="font-weight:600">${yr}</td><td><b>${cnt}</b></td><td>${fmtINR(ya.reduce((t,a)=>t+(a.value||0),0))}</td><td>${c.clinical}</td><td>${c.it}</td><td>${c.ambulance}</td><td>${c.furniture}</td><td>${c.office}</td></tr>`;}).join("")}</tbody></table>
+  </div>
+  <div class="rpt-section">
+    <h3><i class="ti ti-transfer" style="color:var(--teal)"></i> Transfer history</h3>
+    ${getArr(TRANSFERS).length?`<table class="rpt-table"><thead><tr><th style="width:130px">Asset code</th><th>Asset name</th><th>From</th><th>To</th><th style="width:90px">Status</th><th style="width:130px">Date</th></tr></thead>
+    <tbody>${getArr(TRANSFERS).sort((a,b)=>b.initiatedAt>a.initiatedAt?1:-1).map(t=>`<tr><td><span class="cp" style="font-size:10px">${t.assetCode}</span></td><td>${t.assetName}</td><td>${t.fromDistrict}, ${t.fromState}</td><td>${t.toDistrict}, ${t.toState}</td><td>${xCard(t,false).match(/<span[^>]*>\s*([^<]+)\s*<\/span>/)?.[1]||t.status}</td><td style="font-size:12px">${t.initiatedAt}</td></tr>`).join("")}</tbody></table>`:`<div style="text-align:center;padding:20px;color:var(--text3)">No transfers recorded yet</div>`}
+  </div>
+  <div style="text-align:center;padding:16px;color:var(--text3);font-size:12px">
+    Report generated: ${new Date().toLocaleString("en-IN")} &nbsp;|&nbsp; FRHS India IMS &nbsp;|&nbsp; ${CU.name}
+  </div>
+  <div class="rpt-section">
+    <h3><i class="ti ti-trash" style="color:#9333ea"></i> Disposals & Sales history</h3>
+    ${getArr(DISPOSALS).length?`<table class="rpt-table"><thead><tr><th style="width:130px">Asset code</th><th>Asset name</th><th>District</th><th>Type</th><th style="width:80px">Status</th><th style="width:110px">Book value</th><th style="width:110px">Sale value</th><th style="width:130px">Raised by</th></tr></thead>
+    <tbody>${getArr(DISPOSALS).sort((a,b)=>b.raisedAt>a.raisedAt?1:-1).map(d=>`<tr>
+      <td><span class="cp" style="font-size:10px">${d.assetCode}</span></td>
+      <td>${d.assetName}</td><td>${d.district}, ${d.state}</td>
+      <td><span class="badge" style="background:#f5f3ff;color:#6d28d9;font-size:11px">${d.type==="sell"?"Sale":"Disposal"}</span></td>
+      <td>${d.status==="approved"?`<span class="badge bg" style="font-size:10px">Approved</span>`:d.status==="rejected"?`<span class="badge br" style="font-size:10px">Rejected</span>`:`<span class="badge ba" style="font-size:10px">Pending</span>`}</td>
+      <td>${fmtINR(d.currentValue)}</td><td>${d.saleValue?fmtINR(d.saleValue):"—"}</td>
+      <td style="font-size:12px">${d.raisedByName||d.raisedBy}</td>
+    </tr>`).join("")}</tbody></table>`
+    :`<div style="text-align:center;padding:20px;color:var(--text3)">No disposal or sale requests recorded yet</div>`}
+  </div>`;
+}
+
+function rAudit(){
+  let logs=getArr(AUDIT).sort((a,b)=>b.ts>a.ts?1:-1);
+  if(CU.role==="state")logs=logs.filter(l=>l.state===CU.state);
+  if(CU.role==="pc")logs=logs.filter(l=>l.by===CU.loginId);
+  document.getElementById("audit-rows").innerHTML=logs.length?logs.map(l=>`<tr>
+    <td style="color:var(--text2);font-size:12px">${l.ts}</td>
+    <td><span class="cp">${l.code}</span></td><td>${l.action}</td><td>${l.state||"—"}</td>
+    <td style="color:var(--text2)">${l.by}</td>
+  </tr>`).join(""):`<tr><td colspan="5"><div class="es"><i class="ti ti-clipboard-off"></i>No log entries</div></td></tr>`;
+}
+
+function rProfile(){
+  const u=CU,rs=RS[u.role],init=u.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+  document.getElementById("prof-card").innerHTML=`
+    <div style="padding:20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px">
+      <div style="width:52px;height:52px;border-radius:50%;background:${rs.bg};color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700">${init}</div>
+      <div><p style="font-size:16px;font-weight:700">${u.name}</p>${roleB(u.role)}</div>
+    </div>
+    <div style="padding:16px 20px">
+      ${[["Login ID",u.loginId,"ti-id"],["Email",u.email||"—","ti-mail"],["Phone",u.phone||"—","ti-phone"],["State",u.state||"All states","ti-map"],["District",u.district||"All districts","ti-building"],["Role",rs.l,"ti-shield-check"]].map(([k,v,ic])=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px">
+          <i class="ti ${ic}" style="color:var(--text2);font-size:16px;width:18px"></i>
+          <span style="color:var(--text2);width:110px;font-size:12px;font-weight:600">${k}</span>
+          <span style="font-weight:600">${v}</span>
+        </div>`).join("")}
+      <div style="margin-top:16px"><button class="btn btn-sm" onclick="openCPw()"><i class="ti ti-lock"></i> Change password</button></div>
+    </div>`;
+}
+function openCPw(){
+  document.getElementById("mo-title").textContent="Change password";
+  document.getElementById("mo-body").innerHTML=`
+    <div class="fg"><label>CURRENT PASSWORD</label><input id="cp-o" type="password"></div>
+    <div class="fg"><label>NEW PASSWORD</label><input id="cp-n" type="password" oninput="chkPw(this,'cp-s')"><div class="pws" id="cp-s"></div></div>
+    <div class="fg"><label>CONFIRM</label><input id="cp-c" type="password"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+      <button class="btn btn-primary" onclick="doCPw()"><i class="ti ti-check"></i> Update</button>
+      <button class="btn" onclick="cMo()">Cancel</button>
+    </div>`;oMo();
+}
+async function doCPw(){
+  const o=document.getElementById("cp-o").value,n=document.getElementById("cp-n").value,c=document.getElementById("cp-c").value;
+  if(CU.password!==o){alert("Current password incorrect.");return;}
+  if(n.length<8){alert("Min 8 chars.");return;}
+  if(n!==c){alert("Passwords don't match.");return;}
+  const usersArr=getArr(USERS);const uRec=usersArr.find(x=>x.loginId===CU.loginId);
+  if(uRec){showLoader("Updating...");await dbUpdate(`users/${uRec._key}`,{password:n});CU.password=n;hideLoader();}
+  cMo();alert("✅ Password updated!");
+}
+
+// ═══════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════
+function exportCSV(){
+  const list=sAssets();
+  const hdr=["Code","Name","Category","Sub-Category","State","District","Location","Make","Model","Serial No","Year","Value (INR)","Condition","Status","Notes"];
+  const rows=list.map(a=>[a.code,a.name,CL[a.cat]||a.cat,a.subcat||"",a.state,a.district,a.location||"",a.make||"",a.model||"",a.serialNo||"",a.year||"",a.value||0,a.condition,a.status,a.note||""].map(v=>`"${(v||"").toString().replace(/"/g,'""')}"`).join(","));
+  dlFile("\uFEFF"+[hdr.join(","),...rows].join("\n"),`FRHS_Assets_${new Date().toISOString().slice(0,10)}.csv`,"text/csv;charset=utf-8");
+}
+function dlTemplate(){
+  const hdr=["Name","Category (clinical/it/ambulance/furniture/office)","Sub-Category","State","District","Location","Make","Model","Serial Number","Year","Value (INR)","Condition (Good/Fair/Poor)","Status","Notes"];
+  const s=[["ECG Machine","clinical","ECG Machine","Rajasthan","Jaipur","Cardiology Ward","BPL Medical","ECG-108","BPL24001","2024","85000","Good","Active",""],["Laptop","it","Laptop","Madhya Pradesh","Bhopal","Admin Office","Dell","Latitude 5540","DEL24001","2024","72000","Good","Active",""]];
+  dlFile("\uFEFF"+[hdr.join(","),...s.map(r=>r.map(v=>`"${v}"`).join(","))].join("\n"),"FRHS_Import_Template.csv","text/csv;charset=utf-8");
+}
+async function bulkImport(evt){
+  const file=evt.target.files[0];if(!file)return;
+  showLoader("Reading file...");
+  const reader=new FileReader();
+  reader.onload=async function(e){
+    const lines=e.target.result.split(/\r?\n/).filter(l=>l.trim());
+    if(lines.length<2){hideLoader();alert("File empty or no data rows.");return;}
+    let imp=0,skip=0,errs=[];
+    for(const[idx,line]of lines.slice(1).entries()){
+      const cols=[];let cur="",inQ=false;
+      for(let i=0;i<line.length;i++){if(line[i]==='"'){inQ=!inQ;}else if(line[i]===","&&!inQ){cols.push(cur.trim());cur="";}else cur+=line[i];}
+      cols.push(cur.trim());
+      const[n,c,sc,st,d,loc,mk,md,ser,yr,val,cond,stat,nt]=cols;
+      if(!n||!c||!st||!d){skip++;errs.push(`Row ${idx+2}: missing fields`);continue;}
+      const ck=Object.keys(CL).find(k=>k===c.toLowerCase().trim()||CL[k].toLowerCase()===c.toLowerCase().trim());
+      if(!ck){skip++;errs.push(`Row ${idx+2}: invalid category "${c}"`);continue;}
+      const year=parseInt(yr)||new Date().getFullYear();
+      const code=gCode(ck,st,d,year);
+      await dbPush("assets",{code,name:n.trim(),cat:ck,subcat:sc||"",state:st.trim(),district:d.trim(),location:loc||"",make:mk||"",model:md||"",serialNo:ser||"",year,value:parseInt(val)||0,condition:CONDS.includes(cond)?cond:"Good",status:STATS.includes(stat)?stat:"Active",note:nt||"",createdBy:CU.loginId,createdAt:nowTs()});
+      imp++;
+    }
+    hideLoader();evt.target.value="";
+    alert(`✅ Imported ${imp} assets.${skip?`\n✗ ${skip} skipped:\n${errs.slice(0,5).join("\n")}`:"" }`);
+  };
+  reader.readAsText(file);
+}
+function exportExcel(){
+  if(typeof XLSX==="undefined"){alert("Excel library not loaded. Please check internet connection.");return;}
+  const list=getRptFiltered(),wb=XLSX.utils.book_new();
+  const ah=[["Asset Code","Name","Category","Sub-Category","State","District","Location","Make","Model","Serial No","Year","Value (INR)","Condition","Status","Notes"]];
+  list.forEach(a=>ah.push([a.code,a.name,CL[a.cat]||a.cat,a.subcat||"",a.state,a.district,a.location||"",a.make||"",a.model||"",a.serialNo||"",a.year||"",a.value||0,a.condition,a.status,a.note||""]));
+  const ws1=XLSX.utils.aoa_to_sheet(ah);ws1["!cols"]=[{wch:18},{wch:25},{wch:12},{wch:22},{wch:14},{wch:14},{wch:16},{wch:14},{wch:14},{wch:14},{wch:6},{wch:14},{wch:10},{wch:16},{wch:25}];
+  XLSX.utils.book_append_sheet(wb,ws1,"All Assets");
+  const ch=[["Category","Sub-Category","Total","Active","Under Maintenance","Condemned","In Transit","Total Value (INR)"]];
+  Object.entries(CL).forEach(([k,lbl])=>{const ca=list.filter(a=>a.cat===k);const bst={};ca.forEach(a=>bst[a.status]=(bst[a.status]||0)+1);ch.push([lbl,"(All)",ca.length,bst.Active||0,bst["Under Maintenance"]||0,bst.Condemned||0,bst["In Transit"]||0,ca.reduce((t,a)=>t+(a.value||0),0)]);const subMap={};ca.forEach(a=>{const sc=a.subcat||"Other";subMap[sc]=(subMap[sc]||0)+1;});Object.entries(subMap).sort((a,b)=>b[1]-a[1]).forEach(([sc,cnt])=>{const sa=ca.filter(a=>(a.subcat||"Other")===sc);ch.push(["",`  └ ${sc}`,cnt,sa.filter(a=>a.status==="Active").length,sa.filter(a=>a.status==="Under Maintenance").length,sa.filter(a=>a.status==="Condemned").length,sa.filter(a=>a.status==="In Transit").length,sa.reduce((t,a)=>t+(a.value||0),0)]);});});
+  ch.push(["TOTAL","",list.length,list.filter(a=>a.status==="Active").length,list.filter(a=>a.status==="Under Maintenance").length,list.filter(a=>a.status==="Condemned").length,list.filter(a=>a.status==="In Transit").length,list.reduce((t,a)=>t+(a.value||0),0)]);
+  const ws2=XLSX.utils.aoa_to_sheet(ch);ws2["!cols"]=[{wch:16},{wch:28},{wch:8},{wch:8},{wch:18},{wch:12},{wch:12},{wch:18}];
+  XLSX.utils.book_append_sheet(wb,ws2,"Category Summary");
+  const sh=[["State","Code","Clinical","IT","Ambulance","Furniture","Office","Total","Active","Total Value (INR)"]];
+  Object.entries(SD).forEach(([s,sd])=>{const sa=list.filter(a=>a.state===s);if(!sa.length)return;const c={};Object.keys(CL).forEach(k=>c[k]=sa.filter(a=>a.cat===k).length);sh.push([s,sd.code,c.clinical,c.it,c.ambulance,c.furniture,c.office,sa.length,sa.filter(a=>a.status==="Active").length,sa.reduce((t,a)=>t+(a.value||0),0)]);});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sh),"State Summary");
+  const xh=[["Asset Code","Asset Name","Category","From District","From State","To District","To State","Status","Initiated By","Initiated At","Dispatched At","Received At","Approved At","Reason"]];
+  getArr(TRANSFERS).forEach(t=>xh.push([t.assetCode,t.assetName,CL[t.assetCat]||t.assetCat,t.fromDistrict,t.fromState,t.toDistrict,t.toState,XFR_STATUS[t.status]?.label||t.status,t.initiatedBy,t.initiatedAt,t.dispatchedAt||"",t.receivedAt||"",t.approvedAt||"",t.reason||""]));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(xh),"Transfers");
+  const alth=[["Timestamp","Asset Code","Action","State","By"]];
+  getArr(AUDIT).forEach(l=>alth.push([l.ts,l.code,l.action,l.state,l.by]));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(alth),"Audit Log");
+  // Disposals sheet
+  const dh=[["Asset Code","Asset Name","Category","Sub-Cat","State","District","Type","Status","Book Value (₹)","Sale Value (₹)","Condition","Reason","Raised By","Raised At","Approved/Rejected By","Date","Admin Remarks"]];
+  getArr(DISPOSALS).forEach(d=>dh.push([d.assetCode,d.assetName,CL[d.assetCat]||d.assetCat,d.assetSubcat||"",d.state,d.district,DISP_TYPES[d.type]||d.type,d.status,d.currentValue||0,d.saleValue||0,d.condition||"",d.reason||"",d.raisedByName||d.raisedBy,d.raisedAt,d.approvedBy||d.rejectedBy||"",d.approvedAt||d.rejectedAt||"",d.adminRemarks||""]));
+  const ws6=XLSX.utils.aoa_to_sheet(dh);ws6["!cols"]=[{wch:16},{wch:22},{wch:12},{wch:16},{wch:14},{wch:14},{wch:20},{wch:12},{wch:14},{wch:14},{wch:18},{wch:35},{wch:18},{wch:16},{wch:18},{wch:16},{wch:25}];
+  XLSX.utils.book_append_sheet(wb,ws6,"Disposals & Sales");
+  XLSX.writeFile(wb,`FRHS_Report_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+function exportRptCSV(){
+  const list=getRptFiltered();
+  const hdr=["Code","Name","Category","Sub-Category","State","District","Location","Make","Model","Serial No","Year","Value (INR)","Condition","Status","Notes"];
+  const rows=list.map(a=>[a.code,a.name,CL[a.cat]||a.cat,a.subcat||"",a.state,a.district,a.location||"",a.make||"",a.model||"",a.serialNo||"",a.year||"",a.value||0,a.condition,a.status,a.note||""].map(v=>`"${(v||"").toString().replace(/"/g,'""')}"`).join(","));
+  dlFile("\uFEFF"+[hdr.join(","),...rows].join("\n"),`FRHS_Report_${new Date().toISOString().slice(0,10)}.csv`,"text/csv;charset=utf-8");
+}
+function exportRptHTML(){
+  const c=document.getElementById("rpt-content").innerHTML;
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>FRHS Report</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#1e293b}.rpt-section{margin-bottom:20px;padding:16px;border:1px solid #e2e8f0;border-radius:8px}h3{font-size:14px;font-weight:600;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #e2e8f0}table{width:100%;border-collapse:collapse;font-size:12px}th{background:#0f172a;color:#fff;padding:8px 10px;text-align:left;font-size:11px;font-weight:600}td{padding:8px 10px;border-bottom:1px solid #e2e8f0}.stat-box{display:inline-block;border-radius:8px;padding:14px;text-align:center;margin:6px}.sv{font-size:28px;font-weight:700}.sl{font-size:12px;font-weight:600}</style></head><body><h1 style="font-size:20px;margin-bottom:4px">FRHS India — Asset Report</h1><p style="color:#64748b;margin-bottom:20px">Generated: ${new Date().toLocaleString("en-IN")} | By: ${CU.name}</p>${c}</body></html>`;
+  dlFile(html,`FRHS_Report_${new Date().toISOString().slice(0,10)}.html`,"text/html;charset=utf-8");
+}
+function exportAuditCSV(){
+  let logs=getArr(AUDIT).sort((a,b)=>b.ts>a.ts?1:-1);
+  if(CU.role==="state")logs=logs.filter(l=>l.state===CU.state);
+  if(CU.role==="pc")logs=logs.filter(l=>l.by===CU.loginId);
+  const hdr=["Timestamp","Asset Code","Action","State","By"];
+  const rows=logs.map(l=>[l.ts,l.code,l.action,l.state||"",l.by].map(v=>`"${(v||"").replace(/"/g,'""')}"`).join(","));
+  dlFile("\uFEFF"+[hdr.join(","),...rows].join("\n"),`FRHS_Audit_${new Date().toISOString().slice(0,10)}.csv`,"text/csv;charset=utf-8");
+}
+function dlFile(content,filename,type){const b=new Blob([content],{type}),url=URL.createObjectURL(b),el=document.createElement("a");el.href=url;el.download=filename;el.click();URL.revokeObjectURL(url);}
+
+// ═══════════════════════════════════════════════
+// DISPOSAL / SALE SYSTEM
+// ═══════════════════════════════════════════════
+function myPendingDisposals(){
+  const arr=getArr(DISPOSALS);
+  return arr.filter(d=>{
+    if(d.status!=="pending_admin")return false;
+    if(CU.role==="admin")return true;
+    // PC/state can see their own pending requests (for tracking)
+    return false;
+  });
+}
+function sDisposals(){
+  const arr=getArr(DISPOSALS);
+  if(CU.role==="admin")return arr;
+  if(CU.role==="state")return arr.filter(d=>d.state===CU.state);
+  return arr.filter(d=>d.district===CU.district&&d.state===CU.state);
+}
+
+function openDispInit(assetKey){
+  const a=ASSETS[assetKey];if(!a)return;
+  // Check no active disposal
+  const existing=getArr(DISPOSALS).find(d=>d.assetCode===a.code&&d.status==="pending_admin");
+  if(existing){alert("A disposal/sale request for this asset is already pending Admin approval.");return;}
+  document.getElementById("mo-title").textContent="Raise disposal / sale request";
+  document.getElementById("mo-body").innerHTML=`
+    <div class="alert a-blue"><i class="ti ti-info-circle"></i><div><b>Asset: ${a.name}</b><br><span class="cp">${a.code}</span> · ${a.district}, ${a.state}</div></div>
+    <div style="background:#f5f3ff;border:1px solid #d8b4fe;border-radius:var(--rs);padding:12px 14px;margin-bottom:14px;font-size:13px;color:#6d28d9">
+      <i class="ti ti-shield-check"></i> <b>Approval flow:</b> You raise request → National Admin reviews → Admin approves/rejects → Asset marked Disposed or Sold
+    </div>
+    <div class="g2">
+      <div class="fg sp2"><label>TYPE OF REQUEST *</label>
+        <select id="dt" style="width:100%" onchange="updDispForm()">
+          <option value="dispose">Disposal (write-off / scrap)</option>
+          <option value="sell">Sale / Auction</option>
+        </select>
+      </div>
+      <div class="fg sp2"><label>REASON / JUSTIFICATION *</label>
+        <textarea id="dr" rows="3" placeholder="e.g. Asset is beyond economic repair, non-functional for 6 months, certified by technical team..."></textarea>
+      </div>
+      <div class="fg" id="disp-sale-val" style="display:none"><label>EXPECTED SALE VALUE (₹)</label><input id="dsv" type="number" value="${a.value||0}" min="0"></div>
+      <div class="fg"><label>CONDITION AT TIME OF REQUEST</label><select id="dcond" style="width:100%">${CONDS.map(c=>`<option${c===a.condition?" selected":""}>${c}</option>`).join("")}</select></div>
+      <div class="fg sp2"><label>SUPPORTING DOCUMENTS / REMARKS</label>
+        <textarea id="ddoc" rows="2" placeholder="e.g. Technical inspection report dated..., approval from department head..."></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+      <button class="btn btn-primary" onclick="submitDisp('${assetKey}')"><i class="ti ti-send"></i> Submit request to Admin</button>
+      <button class="btn" onclick="cMo()">Cancel</button>
+    </div>`;
+  oMo();
+}
+function updDispForm(){
+  const t=document.getElementById("dt")?.value;
+  const sv=document.getElementById("disp-sale-val");
+  if(sv)sv.style.display=t==="sell"?"":"none";
+}
+
+async function submitDisp(assetKey){
+  const a=ASSETS[assetKey];if(!a)return;
+  const type=document.getElementById("dt").value;
+  const reason=document.getElementById("dr").value.trim();
+  if(!reason){alert("Please provide a reason/justification.");return;}
+  const saleVal=type==="sell"?parseInt(document.getElementById("dsv")?.value)||0:0;
+  showLoader("Submitting disposal request...");
+  const req={
+    assetCode:a.code,assetName:a.name,assetCat:a.cat,assetSubcat:a.subcat||"",
+    state:a.state,district:a.district,location:a.location||"",
+    currentValue:a.value||0,saleValue:saleVal,
+    type,reason,condition:document.getElementById("dcond").value,
+    supportingDocs:document.getElementById("ddoc").value,
+    status:"pending_admin",
+    raisedBy:CU.loginId,raisedByName:CU.name,raisedAt:nowTs(),
+    approvedBy:"",approvedAt:"",rejectedBy:"",rejectedAt:"",adminRemarks:""
+  };
+  await dbPush("disposals",req);
+  await addAudit(a.code,`Disposal/sale request raised (${DISP_TYPES[type]}) by ${CU.name}`,a.state,CU.loginId);
+  hideLoader();cMo();
+  alert(`✅ Request submitted!\n\nThe National Admin has been notified and will review your disposal/sale request.\n\nYou can track the status in Disposals & Sales.`);
+  navTo("disposals");
+}
+
+function rDisposals(){
+  const pending=myPendingDisposals();
+  const all=sDisposals().sort((a,b)=>b.raisedAt>a.raisedAt?1:-1);
+  document.getElementById("disp-main-content").innerHTML=`
+    <div style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <h2 style="font-size:15px;font-weight:600;flex:1">Disposals & Sales</h2>
+      <span class="badge ${pending.length?"ba":"bg"}">${pending.length} awaiting Admin approval</span>
+      ${CU.role!=="admin"?`<button class="btn btn-sm no-print" style="color:#9333ea;border-color:#d8b4fe" onclick="navTo('assets')"><i class="ti ti-trash"></i> Raise new request</button>`:""}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:10px;padding:8px 14px;background:#f5f3ff;border:1px solid #d8b4fe;border-radius:var(--rs);color:#6d28d9">
+          <i class="ti ti-clock"></i> ${CU.role==="admin"?"Pending Admin approval":"My pending requests"} (${pending.length})
+        </div>
+        <div>${pending.length?pending.map(d=>dispCard(d,true)).join(""):`<div class="es" style="padding:24px"><i class="ti ti-circle-check" style="color:var(--green)"></i><p>${CU.role==="admin"?"No disposal requests pending approval":"No pending requests"}</p></div>`}</div>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:10px;padding:8px 14px;background:var(--blue-bg);border:1px solid var(--blue-light);border-radius:var(--rs);color:var(--blue)">
+          <i class="ti ti-list-check"></i> All disposal requests (${all.length})
+        </div>
+        <div style="max-height:600px;overflow-y:auto">${all.length?all.map(d=>dispCard(d,false)).join(""):`<div class="es" style="padding:24px"><i class="ti ti-trash-off"></i><p>No disposal requests found</p></div>`}</div>
+      </div>
+    </div>`;
+  updDB();
+}
+
+function dispCard(d,showAct){
+  const typeLabel=DISP_TYPES[d.type]||d.type;
+  const statusInfo=DISP_STATUS[d.status]||{label:d.status,badge:"bx"};
+  let btns="";
+  if(showAct&&d.status==="pending_admin"&&CU.role==="admin"){
+    btns=`<button class="btn btn-success btn-sm" onclick="approveDisp('${d._key}')"><i class="ti ti-check"></i> Approve</button>
+          <button class="btn btn-danger btn-sm" style="margin-left:6px" onclick="rejectDisp('${d._key}')"><i class="ti ti-x"></i> Reject</button>`;
+  }
+  return`<div class="xfr-card${showAct&&btns?" urgent":""}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px">
+      <div style="min-width:0">
+        <span class="cp">${d.assetCode}</span>
+        <span style="font-size:13px;font-weight:600;margin-left:6px">${d.assetName}</span>
+        ${catB(d.assetCat)}
+      </div>
+      <span class="badge ${statusInfo.badge}" style="flex-shrink:0;font-size:10px">${d.status==="pending_admin"?"⏳ Pending Admin":"✅ "+d.status.charAt(0).toUpperCase()+d.status.slice(1)}</span>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+      <span class="badge" style="background:#f5f3ff;color:#6d28d9;font-size:11px">${d.type==="sell"?"💰 Sale/Auction":"🗑️ Disposal/Write-off"}</span>
+      <span class="badge bx" style="font-size:11px"><i class="ti ti-map-pin" style="font-size:11px"></i> ${d.district}, ${d.state}</span>
+      ${d.currentValue?`<span class="badge bx" style="font-size:11px">Book value: ${fmtINR(d.currentValue)}</span>`:""}
+      ${d.type==="sell"&&d.saleValue?`<span class="badge bg" style="font-size:11px">Sale value: ${fmtINR(d.saleValue)}</span>`:""}
+    </div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:${btns?"10px":"0"}">
+      <i class="ti ti-user" style="font-size:11px"></i> Raised by ${d.raisedByName||d.raisedBy} on ${d.raisedAt}
+      ${d.condition?`<br><i class="ti ti-heart" style="font-size:11px"></i> Condition: <b>${d.condition}</b>`:""}
+      <br><i class="ti ti-notes" style="font-size:11px"></i> ${d.reason.slice(0,100)}${d.reason.length>100?"…":""}
+      ${d.supportingDocs?`<br><i class="ti ti-file" style="font-size:11px"></i> ${d.supportingDocs.slice(0,80)}`:""}
+      ${d.status==="approved"?`<br><span class="badge bg" style="margin-top:4px;font-size:10px">✅ Approved by ${d.approvedBy} on ${d.approvedAt}${d.adminRemarks?` — "${d.adminRemarks}"`:""}</span>`:""}
+      ${d.status==="rejected"?`<br><span class="badge br" style="margin-top:4px;font-size:10px">❌ Rejected by ${d.rejectedBy} on ${d.rejectedAt}${d.adminRemarks?` — "${d.adminRemarks}"`:""}</span>`:""}
+    </div>
+    ${btns?`<div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border)">${btns}</div>`:""}
+  </div>`;
+}
+
+async function approveDisp(dKey){
+  const d=DISPOSALS[dKey];if(!d)return;
+  const remarks=prompt(`Approve disposal/sale of "${d.assetName}"?\n\nAdd remarks (optional):`, "");
+  if(remarks===null)return;
+  showLoader("Processing approval...");
+  await dbUpdate(`disposals/${dKey}`,{status:"approved",approvedBy:CU.loginId,approvedAt:nowTs(),adminRemarks:remarks||""});
+  // Update asset status
+  const assetArr=getArr(ASSETS);
+  const a=assetArr.find(x=>x.code===d.assetCode);
+  if(a){
+    const newStatus=d.type==="sell"?"Sold":"Disposed";
+    await dbUpdate(`assets/${a._key}`,{status:newStatus,condition:d.condition||a.condition});
+  }
+  await addAudit(d.assetCode,`${DISP_TYPES[d.type]} APPROVED by Admin${remarks?` — ${remarks}`:""}`,d.state,CU.loginId);
+  hideLoader();
+  alert(`✅ ${d.type==="sell"?"Sale":"Disposal"} approved!\n\n"${d.assetName}" has been marked as ${d.type==="sell"?"Sold":"Disposed"} in the asset registry.`);
+}
+
+async function rejectDisp(dKey){
+  const d=DISPOSALS[dKey];if(!d)return;
+  const remarks=prompt(`Reject disposal/sale request for "${d.assetName}".\n\nReason for rejection (required):`);
+  if(remarks===null)return;
+  if(!remarks.trim()){alert("Please provide a reason for rejection.");return;}
+  showLoader("Rejecting...");
+  await dbUpdate(`disposals/${dKey}`,{status:"rejected",rejectedBy:CU.loginId,rejectedAt:nowTs(),adminRemarks:remarks});
+  await addAudit(d.assetCode,`${DISP_TYPES[d.type]} request REJECTED by Admin — ${remarks}`,d.state,CU.loginId);
+  hideLoader();
+  alert(`Request rejected. The ${d.raisedByName} will be informed.\nAsset status remains unchanged.`);
+}
+
+// ═══════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════
+function oMo(){document.getElementById("ov").classList.add("open");}
+function cMo(){document.getElementById("ov").classList.remove("open");}
+document.getElementById("ov").addEventListener("click",e=>{if(e.target===document.getElementById("ov"))cMo();});
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+window.onload=function(){initFirebase();};
+</script>
+</body>
+</html>
